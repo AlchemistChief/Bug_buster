@@ -73,7 +73,7 @@ export class Player {
         }
         this.currentPlatform = null; // Wird im nächsten Frame neu gesetzt falls Kollision
 
-        this.container.setVelocityX(vx);
+        this.container.body.setVelocityX(vx);
 
         if (inputSystem.isJumpJustPressed() && this.container.body.touching.down) {
             this.container.setVelocityY(GAME_SETTINGS.jumpVelocity);
@@ -108,7 +108,7 @@ export class Player {
 
     respawn() {
         this.container.setPosition(this.spawnX, this.spawnY);
-        this.container.setVelocity(0, 0);
+        this.container.body.setVelocity(0, 0);
         this.currentPlatform = null;
         this.triggerBriefInvulnerability(1000);
     }
