@@ -16,10 +16,10 @@ export class TutorialScene extends Phaser.Scene {
 
         const guide = [
             "• Steuerung: [A/D] oder [←/→] Laufen | [W/Space] Springen | [ESC/P] Pause",
+            "• Plattformen: Der DHBW-Student bewegt sich auf beweglichen Plattformen mit!",
             "• Ziel: Erreiche das grüne Terminal und löse den zufälligen Compiler-Error.",
-            "• Power-Ups: Verleihen dir ein Schutzschild, Speed-Boost oder Extra-ECTS.",
-            "• Bossfight (Sem. 6): Springe 3x auf den Kopf des Legacy-Bosses!",
-            "• Semester-Bonus: Nach jedem bestandenen Semester werden deine 3 Leben aufgefüllt."
+            "• Schwierigkeit: Die ersten Semester starten entspannt und steigen graduell an.",
+            "• Bossfight (Sem. 8): Springe 3x auf den Kopf des Legacy-Monolith-Bosses!"
         ].join("\n");
 
         this.add.text(width / 2, 135, guide, {

@@ -11,31 +11,76 @@ export class Player {
         this.speedBoostActive = false;
         this.invulnerable = false;
 
-        this.sprite = scene.physics.add.sprite(x, y, "player");
-        this.sprite.setCollideWorldBounds(false);
-        this.sprite.body.setGravityY(GAME_SETTINGS.gravity);
+        // Container für detailreichen Studenten (Body + Hoodie + Kopf/Brille + Laptop)
+        this.container = scene.add.container(x, y);
+        scene.physics.world.enable(this.container);
+        this.container.body.setSize(26, 34);
+        this.container.body.setOffset(-13, -17);
+        this.container.body.setCollideWorldBounds(false);
+        this.container.body.setGravityY(GAME_SETTINGS.gravity);
+
+        // Grafikkomponenten des Studenten
+        this.bodyRect = scene.add.rectangle(0, 4, 22, 22, 0x89b4fa); // Hoodie-Körper
+        this.head = scene.add.circle(0, -10, 8, 0xf5e0dc); // Kopf
+        this.hair = scene.add.rectangle(0, -15, 14, 5, 0xf9e2af); // Haare
+        this.glasses = scene.add.rectangle(0, -10, 10, 3, 0x11111b); // Nerd-Brille
+        this.laptop = scene.add.rectangle(6, 8, 10, 5, 0xa6e3a1); // Laptop in der Hand
+
+        this.container.add([this.bodyRect, this.head, this.hair, this.glasses, this.laptop]);
 
         // Visueller Schild-Ring
-        this.shieldGraphic = scene.add.circle(x, y, 20).setStrokeStyle(2, 0x94e2d5).setVisible(false);
+        this.shieldGraphic = scene.add.circle(x, y, 22).setStrokeStyle(2, 0x94e2d5).setVisible(false);
+
+        // Referenz auf aktuelle bewegliche Plattform für Mitnahme
+        this.currentPlatform = null;
+        this.lastPlatformX = 0;
+        this.lastPlatformY = 0;
+    }
+
+    get sprite() {
+        return this.container;
+    }
+
+    onMovingPlatform(mpSprite) {
+        this.currentPlatform = mpSprite;
+        this.lastPlatformX = mpSprite.x;
+        this.lastPlatformY = mpSprite.y;
     }
 
     update(inputSystem) {
         const currentSpeed = this.speedBoostActive ? GAME_SETTINGS.boostedSpeed : GAME_SETTINGS.playerSpeed;
+        let vx = 0;
 
         if (inputSystem.isLeftDown()) {
-            this.sprite.setVelocityX(-currentSpeed);
+            vx = -currentSpeed;
+            this.container.setScale(-1, 1); // Spiegeln nach links
         } else if (inputSystem.isRightDown()) {
-            this.sprite.setVelocityX(currentSpeed);
-        } else {
-            this.sprite.setVelocityX(0);
+            vx = currentSpeed;
+            this.container.setScale(1, 1); // Nach rechts
         }
 
-        if (inputSystem.isJumpJustPressed() && this.sprite.body.touching.down) {
-            this.sprite.setVelocityY(GAME_SETTINGS.jumpVelocity);
+        // Plattform-Mitnahme anwenden, wenn der Spieler auf dem Boden steht
+        if (this.container.body.touching.down && this.currentPlatform && this.currentPlatform.active) {
+            const dx = this.currentPlatform.x - this.lastPlatformX;
+            const dy = this.currentPlatform.y - this.lastPlatformY;
+            this.container.x += dx;
+            this.container.y += dy;
+        }
+
+        if (this.currentPlatform) {
+            this.lastPlatformX = this.currentPlatform.x;
+            this.lastPlatformY = this.currentPlatform.y;
+        }
+        this.currentPlatform = null; // Wird im nächsten Frame neu gesetzt falls Kollision
+
+        this.container.setVelocityX(vx);
+
+        if (inputSystem.isJumpJustPressed() && this.container.body.touching.down) {
+            this.container.setVelocityY(GAME_SETTINGS.jumpVelocity);
             if (this.soundSystem) this.soundSystem.playJump();
         }
 
-        this.shieldGraphic.setPosition(this.sprite.x, this.sprite.y);
+        this.shieldGraphic.setPosition(this.container.x, this.container.y);
         this.shieldGraphic.setVisible(this.hasShield);
     }
 
@@ -45,25 +90,26 @@ export class Player {
 
     activateSpeedBoost(durationMs = 6000) {
         this.speedBoostActive = true;
-        this.sprite.setTint(0xf9e2af);
+        this.container.setTint(0xf9e2af);
         this.scene.time.delayedCall(durationMs, () => {
             this.speedBoostActive = false;
-            if (this.sprite.active) this.sprite.clearTint();
+            if (this.container.active) this.container.clearTint();
         });
     }
 
     triggerBriefInvulnerability(durationMs = 1200) {
         this.invulnerable = true;
-        this.sprite.setAlpha(0.5);
+        this.container.setAlpha(0.5);
         this.scene.time.delayedCall(durationMs, () => {
             this.invulnerable = false;
-            if (this.sprite.active) this.sprite.setAlpha(1);
+            if (this.container.active) this.container.setAlpha(1);
         });
     }
 
     respawn() {
-        this.sprite.setPosition(this.spawnX, this.spawnY);
-        this.sprite.setVelocity(0, 0);
+        this.container.setPosition(this.spawnX, this.spawnY);
+        this.container.setVelocity(0, 0);
+        this.currentPlatform = null;
         this.triggerBriefInvulnerability(1000);
     }
 }

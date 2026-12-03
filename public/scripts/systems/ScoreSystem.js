@@ -9,8 +9,6 @@ export class ScoreSystem {
         this.score = 0;
         this.lives = GAME_SETTINGS.startLives;
         this.levelIndex = 0;
-        this.coffeesCollected = 0;
-        this.bugsDefeated = 0;
     }
 
     addScore(points) {
@@ -41,7 +39,6 @@ export class ScoreSystem {
         }
     }
 
-    // Top-5 Leaderboard im LocalStorage
     getLeaderboard() {
         try {
             return JSON.parse(localStorage.getItem(GAME_SETTINGS.leaderboardKey) || "[]");

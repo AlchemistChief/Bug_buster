@@ -70,7 +70,6 @@ export class QuizScene extends Phaser.Scene {
                     scoreSystem.addScore(GAME_SETTINGS.quizBonus);
                     scoreSystem.levelIndex++;
 
-                    // Leben wieder auf mindestens 3 auffüllen
                     if (scoreSystem.levelIndex < LEVELS.length) {
                         scoreSystem.restoreFullLives();
                     }

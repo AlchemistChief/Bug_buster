@@ -12,7 +12,6 @@ export class InputSystem {
             p: Phaser.Input.Keyboard.KeyCodes.P
         });
 
-        // Touch-Zustände für mobile Geräte
         this.touchState = {
             left: false,
             right: false,
@@ -50,11 +49,8 @@ export class InputSystem {
             btn.on("pointerout", reset);
         };
 
-        // Links / Rechts unten links
         createBtn(55, height - 42, "◀", () => { this.touchState.left = true; }, () => { this.touchState.left = false; });
         createBtn(130, height - 42, "▶", () => { this.touchState.right = true; }, () => { this.touchState.right = false; });
-
-        // Sprung unten rechts
         createBtn(width - 65, height - 42, "▲ JUMP", () => { this.touchState.jumpJustPressed = true; }, null);
     }
 

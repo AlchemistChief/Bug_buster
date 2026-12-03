@@ -20,13 +20,12 @@ export class MainMenuScene extends Phaser.Scene {
             fontStyle: "bold"
         }).setOrigin(0.5);
 
-        this.add.text(width / 2, 108, "// DHBW COMPILER EDITION (6 SEMESTER)", {
+        this.add.text(width / 2, 108, "// DHBW COMPILER EDITION (8 SEMESTER)", {
             fontFamily: "Courier New",
             fontSize: "17px",
             color: "#89b4fa"
         }).setOrigin(0.5);
 
-        // Leaderboard Top 3 Vorschau
         const board = scoreSystem.getLeaderboard().slice(0, 3);
         let boardText = "🏆 TOP HIGHSCORES: ";
         boardText += board.length > 0

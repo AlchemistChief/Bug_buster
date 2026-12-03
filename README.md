@@ -1,10 +1,9 @@
-# Bug Buster: DHBW Edition (Full Expanded Version v3)
+# Bug Buster: DHBW Edition (v4 Final)
 
 Ein modularer 2D-Platformer mit Phaser 3 und DHBW-/Informatik-Bezug.
 
-## Neue Module & Features
-- **Szenen:** `TutorialScene`, `PauseScene` (ESC / P), `MainMenuScene`, `GameScene`, `QuizScene`, `GameOverScene`
-- **Objekte:** `Boss` (Endboss im 6. Semester), `MovingPlatform`, `PowerUp` (Shield, SpeedBoost, ExtraECTS)
-- **Systeme:** `SoundSystem` (Web Audio Synthesizer), `ParticleSystem`, `AchievementSystem`, `Leaderboard` (Top 5)
-- **6 DHBW-Semester-Level:** Vom 1. Semester bis zum Bachelor-Kolloquium inkl. großem Fragen-Pool pro Level
-- **Steuerung:** Tastatur (WASD / Pfeiltasten / Leertaste) + automatische Touch-Steuerung für mobile Geräte
+## Wichtigste Neuerungen in v4:
+- **Plattform-Mitnahme (Platform Conveyor Physics):** Der Spieler bewegt sich auf beweglichen Plattformen reibungslos mit.
+- **Besserer Spieler-Avatar:** Der DHBW-Student hat jetzt einen Hoodie, Rucksack und Laptop statt einer schlichten Block-Form.
+- **Erweiterte Level & sanfter Einstieg:** 8 Semester-Level, wobei die ersten Level deutlich entspannter und einsteigerfreundlicher gestaltet sind.
+- **Audio- & Asset-Manifest:** Vollständige Liste aller optional fehlenden Audio- und Bilddateien für echte Assets.

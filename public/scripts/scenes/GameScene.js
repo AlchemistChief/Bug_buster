@@ -29,8 +29,8 @@ export class GameScene extends Phaser.Scene {
 
         const levelData = LEVELS[this.scoreSystem.levelIndex];
 
-        if (this.scoreSystem.levelIndex === 2) {
-            this.achievementSystem.unlock("semester_3", this);
+        if (this.scoreSystem.levelIndex === 3) {
+            this.achievementSystem.unlock("semester_4", this);
         }
 
         for (let i = 0; i < 14; i++) {
@@ -41,7 +41,6 @@ export class GameScene extends Phaser.Scene {
             }).setAlpha(0.06);
         }
 
-        // Statische Plattformen
         const platforms = this.physics.add.staticGroup();
         levelData.platforms.forEach(p => {
             const plat = platforms.create(p.x, p.y, "platform");
@@ -55,34 +54,25 @@ export class GameScene extends Phaser.Scene {
             });
         });
 
-        // Bewegliche Plattformen
         const movingPlatformsGroup = this.physics.add.group();
         this.movingPlatforms = (levelData.movingPlatforms || []).map(
             mp => new MovingPlatform(this, movingPlatformsGroup, mp)
         );
 
-        // Spieler
         this.player = new Player(this, 50, 350, this.soundSystem);
 
-        // Bugs
         const bugGroup = this.physics.add.group();
         this.bugs = levelData.bugs.map(b => new Bug(this, bugGroup, b));
 
-        // Kaffee
         const coffeeGroup = this.physics.add.group();
         levelData.coffees.forEach(c => new Coffee(this, coffeeGroup, c));
 
-        // PowerUps
         const powerUpGroup = this.physics.add.group();
         (levelData.powerUps || []).forEach(pu => new PowerUp(this, powerUpGroup, pu));
 
-        // Optionaler Endboss
         this.boss = levelData.boss ? new Boss(this, levelData.boss) : null;
-
-        // Ziel-Terminal (gesperrt, solange Boss lebt)
         this.terminal = new Terminal(this, levelData.goal, Boolean(this.boss));
 
-        // HUD
         this.hudText = this.add.text(12, 10, "", {
             fontFamily: "Courier New",
             fontSize: "14px",
@@ -92,7 +82,6 @@ export class GameScene extends Phaser.Scene {
         }).setDepth(50);
         this.updateHUD(levelData.name);
 
-        // Pause-Button oben rechts
         const pauseBtn = this.add.text(this.scale.width - 14, 10, "[ ⏸ PAUSE ]", {
             fontFamily: "Courier New",
             fontSize: "13px",
@@ -106,7 +95,6 @@ export class GameScene extends Phaser.Scene {
             this.scene.launch("PauseScene");
         });
 
-        // Kollisionen verbinden
         this.collisionSystem.setup(
             this.player,
             platforms,
@@ -148,7 +136,6 @@ export class GameScene extends Phaser.Scene {
                 },
                 onCollideBoss: (boss) => {
                     if (boss.defeated) return;
-                    // Prüfen ob Spieler von oben auf den Boss springt
                     const isStomp = this.player.sprite.body.velocity.y > 0 &&
                                     this.player.sprite.y < boss.sprite.y - 18;
 
@@ -188,7 +175,6 @@ export class GameScene extends Phaser.Scene {
     handlePlayerDamage(levelName) {
         if (this.player.invulnerable) return;
 
-        // Wenn Schild aktiv ist, fängt es den Treffer ab
         if (this.player.hasShield) {
             this.player.hasShield = false;
             this.player.triggerBriefInvulnerability(1400);
@@ -227,7 +213,6 @@ export class GameScene extends Phaser.Scene {
         this.movingPlatforms.forEach(mp => mp.update(delta));
         if (this.boss) this.boss.update();
 
-        // Absturz nach unten abfangen (ignoriert Schild)
         if (this.player.sprite.y > this.scale.height + 30) {
             this.player.hasShield = false;
             const levelData = LEVELS[this.scoreSystem.levelIndex];

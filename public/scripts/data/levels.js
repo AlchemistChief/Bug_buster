@@ -1,29 +1,26 @@
 export const LEVELS = [
     {
-        name: "Semester 1: Grundlagen der Programmierung",
+        name: "Semester 1: Vorkurs & Erste Vorlesung (Leicht)",
         platforms: [
             { x: 400, y: 435, w: 800, h: 30, label: "public static void main(String[] args) {" },
-            { x: 240, y: 330, w: 180, h: 20, label: "int x = 10;" },
-            { x: 510, y: 260, w: 200, h: 20, label: "while(studiumAktiv)" },
-            { x: 700, y: 180, w: 150, h: 20, label: "return 0; }" }
+            { x: 220, y: 340, w: 200, h: 20, label: "int semester = 1;" },
+            { x: 580, y: 260, w: 220, h: 20, label: "System.out.println("Hello DHBW");" }
         ],
         movingPlatforms: [],
         bugs: [
-            { x: 220, y: 305, minX: 170, maxX: 310, speed: 70, label: "NullPtr" },
-            { x: 450, y: 405, minX: 300, maxX: 700, speed: 110, label: "404" }
+            { x: 580, y: 235, minX: 480, maxX: 720, speed: 50, label: "SyntaxWarn" }
         ],
         coffees: [
-            { x: 240, y: 295 },
-            { x: 510, y: 225 },
-            { x: 650, y: 395 }
+            { x: 220, y: 300 },
+            { x: 600, y: 220 }
         ],
         powerUps: [
-            { x: 510, y: 395, type: "speed", label: "Espresso-Boost" }
+            { x: 400, y: 400, type: "shield", label: "Start-Schild" }
         ],
-        goal: { x: 730, y: 145 },
+        goal: { x: 730, y: 210 },
         quizPool: [
             {
-                code: "for (int i = 0; i < 5; i--) {\n  System.out.println(\"DHBW\");\n}",
+                code: "for (int i = 0; i < 5; i--) {\n  System.out.println("DHBW");\n}",
                 question: "Warum führt diese Schleife zum Absturz?",
                 options: [
                     { text: "Endlosschleife: i-- zählt ins Negative statt hoch (i++)", correct: true },
@@ -32,53 +29,88 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "int[] zahlen = new int[3];\nzahlen[3] = 42;",
-                question: "Welche Exception wird hier geworfen?",
+                code: "int x = 5;
+int y = 2;
+double z = x / y;",
+                question: "Welchen Wert hat z in Java bei Integer-Division?",
                 options: [
-                    { text: "ArrayIndexOutOfBoundsException (Index 3 existiert bei Größe 3 nicht)", correct: true },
-                    { text: "NullPointerException", correct: false },
-                    { text: "ArithmeticException", correct: false }
+                    { text: "2.0 (Nachkommastellen werden bei int abgeschnitten)", correct: true },
+                    { text: "2.5", correct: false },
+                    { text: "Kompilierfehler", correct: false }
                 ]
-            },
+            }
+        ]
+    },
+    {
+        name: "Semester 2: Objektorientierte Programmierung",
+        platforms: [
+            { x: 400, y: 435, w: 800, h: 30, label: "class Student extends Person {" },
+            { x: 180, y: 340, w: 180, h: 20, label: "private String matrikel;" },
+            { x: 520, y: 260, w: 200, h: 20, label: "public void lerneJava(); }" }
+        ],
+        movingPlatforms: [
+            { x: 360, y: 300, w: 120, h: 18, minX: 250, maxX: 470, speed: 60, axis: "x", label: "Polymorphie<->" }
+        ],
+        bugs: [
+            { x: 200, y: 405, minX: 100, maxX: 350, speed: 65, label: "NullPtr" }
+        ],
+        coffees: [
+            { x: 180, y: 300 },
+            { x: 520, y: 220 }
+        ],
+        powerUps: [
+            { x: 360, y: 260, type: "speed", label: "Espresso" }
+        ],
+        goal: { x: 700, y: 230 },
+        quizPool: [
             {
-                code: "String text = null;\nSystem.out.println(text.length());",
+                code: "String text = null;
+System.out.println(text.length());",
                 question: "Was passiert bei der Ausführung dieses Codes?",
                 options: [
                     { text: "NullPointerException, da text den Wert null hat", correct: true },
                     { text: "Das Programm gibt 0 aus", correct: false },
                     { text: "Der Compiler verweigert direkt das Kompilieren", correct: false }
                 ]
+            },
+            {
+                code: "public class Auto { }
+Auto a = new Auto();",
+                question: "Was stellt 'a' in diesem Kontext dar?",
+                options: [
+                    { text: "Eine Instanz (Objekt) der Klasse Auto", correct: true },
+                    { text: "Eine statische Methode", correct: false },
+                    { text: "Ein Interface", correct: false }
+                ]
             }
         ]
     },
     {
-        name: "Semester 2: Algorithmen & Datenstrukturen",
+        name: "Semester 3: Algorithmen & Datenstrukturen",
         platforms: [
-            { x: 110, y: 435, w: 220, h: 30, label: "// Big-O Notation" },
-            { x: 680, y: 435, w: 240, h: 30, label: "O(n log n)" },
-            { x: 230, y: 280, w: 170, h: 20, label: "BinaryTree.insert()" },
-            { x: 670, y: 190, w: 190, h: 20, label: "return sortedArray;" }
+            { x: 130, y: 435, w: 260, h: 30, label: "// Big-O Notation" },
+            { x: 670, y: 435, w: 260, h: 30, label: "O(n log n)" },
+            { x: 400, y: 330, w: 180, h: 20, label: "BinaryTree.insert();" },
+            { x: 400, y: 220, w: 200, h: 20, label: "return sortedArray;" }
         ],
         movingPlatforms: [
-            { x: 420, y: 360, w: 130, h: 18, minX: 310, maxX: 530, speed: 85, axis: "x", label: "QuickSort<->" },
-            { x: 470, y: 240, w: 130, h: 18, minY: 190, maxY: 310, speed: 65, axis: "y", label: "Stack.push()" }
+            { x: 230, y: 380, w: 110, h: 18, minX: 150, maxX: 320, speed: 75, axis: "x", label: "QuickSort<->" }
         ],
         bugs: [
-            { x: 220, y: 255, minX: 165, maxX: 295, speed: 80, label: "O(n!)" },
-            { x: 660, y: 405, minX: 580, maxX: 770, speed: 115, label: "SegFault" }
+            { x: 400, y: 295, minX: 310, maxX: 490, speed: 70, label: "O(n!)" }
         ],
         coffees: [
-            { x: 230, y: 245 },
-            { x: 420, y: 320 },
-            { x: 680, y: 395 }
+            { x: 130, y: 395 },
+            { x: 400, y: 180 },
+            { x: 670, y: 395 }
         ],
         powerUps: [
-            { x: 470, y: 155, type: "shield", label: "Try-Catch-Schild" }
+            { x: 400, y: 390, type: "life", label: "+1 ECTS" }
         ],
-        goal: { x: 720, y: 155 },
+        goal: { x: 740, y: 395 },
         quizPool: [
             {
-                code: "// Binäre Suche auf sortiertem Array der Länge n",
+                code: "// Binäre Suche auf sortiertem Array",
                 question: "Welche Zeitkomplexität hat die binäre Suche im Worst-Case?",
                 options: [
                     { text: "O(log n)", correct: true },
@@ -87,58 +119,40 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "Stack<Integer> s = new Stack<>();\ns.push(1); s.push(2);\nSystem.out.println(s.pop());",
-                question: "Welcher Wert wird nach dem LIFO-Prinzip ausgegeben?",
+                code: "Stack<Integer> s = new Stack<>();
+s.push(1); s.push(2);
+s.pop();",
+                question: "Welches Prinzip nutzt ein Stack?",
                 options: [
-                    { text: "2 (Last In, First Out)", correct: true },
-                    { text: "1 (First In, First Out)", correct: false },
-                    { text: "null", correct: false }
-                ]
-            },
-            {
-                code: "int f(int n) { return f(n - 1); }",
-                question: "Was fehlt dieser rekursiven Funktion zwingend?",
-                options: [
-                    { text: "Eine Abbruchbedingung (Basisfall) gegen StackOverflowError", correct: true },
-                    { text: "Eine while-Schleife", correct: false },
-                    { text: "Ein zweiter Parameter", correct: false }
+                    { text: "LIFO (Last In, First Out)", correct: true },
+                    { text: "FIFO (First In, First Out)", correct: false },
+                    { text: "Random Access", correct: false }
                 ]
             }
         ]
     },
     {
-        name: "Semester 3: Datenbanken & Praxisphase",
+        name: "Semester 4: Datenbanken & SQL",
         platforms: [
-            { x: 130, y: 435, w: 260, h: 30, label: "// Praxisphase Start" },
-            { x: 380, y: 360, w: 160, h: 20, label: "git push --force" },
-            { x: 600, y: 290, w: 170, h: 20, label: "SELECT * FROM klausuren" },
-            { x: 360, y: 210, w: 190, h: 20, label: "if (kaffee == 0) sleep();" },
-            { x: 640, y: 140, w: 210, h: 20, label: "// Praxisbericht.pdf" }
+            { x: 400, y: 435, w: 800, h: 30, label: "CREATE DATABASE dhbw;" },
+            { x: 220, y: 340, w: 180, h: 20, label: "SELECT * FROM studenten;" },
+            { x: 580, y: 250, w: 200, h: 20, label: "WHERE note <= 4.0;" }
         ],
-        movingPlatforms: [],
+        movingPlatforms: [
+            { x: 400, y: 300, w: 130, h: 18, minX: 280, maxX: 520, speed: 70, axis: "x", label: "JoinTable<->" }
+        ],
         bugs: [
-            { x: 360, y: 335, minX: 315, maxX: 445, speed: 95, label: "MergeErr" },
-            { x: 350, y: 185, minX: 280, maxX: 440, speed: 105, label: "Deadlock" }
+            { x: 220, y: 405, minX: 130, maxX: 310, speed: 80, label: "SQL_Inject" }
         ],
         coffees: [
-            { x: 380, y: 325 },
-            { x: 600, y: 255 },
-            { x: 360, y: 175 }
+            { x: 220, y: 300 },
+            { x: 580, y: 210 }
         ],
         powerUps: [
-            { x: 600, y: 215, type: "life", label: "+1 ECTS-Leben" }
+            { x: 580, y: 290, type: "shield", label: "Transaktions-Schild" }
         ],
-        goal: { x: 710, y: 105 },
+        goal: { x: 720, y: 395 },
         quizPool: [
-            {
-                code: "String uni = \"DHBW\";\nif (uni = \"DHBW\") {\n  return true;\n}",
-                question: "Welcher Syntaxfehler steckt in der if-Bedingung?",
-                options: [
-                    { text: "Zuweisung (=) statt Vergleich (.equals() / ==) verwendet", correct: true },
-                    { text: "Strings müssen in einfachen Anführungszeichen stehen", correct: false },
-                    { text: "return true ist in Methoden nicht erlaubt", correct: false }
-                ]
-            },
             {
                 code: "SELECT name FROM studenten WHERE note < 4.0;",
                 question: "Was bewirkt dieser SQL-Befehl?",
@@ -149,52 +163,40 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "git commit -m \"fix\"\n# vergessen: git add .",
-                question: "Warum wurden die Änderungen nicht ins Repository übernommen?",
+                code: "INSERT INTO tabelle VALUES (1, 'Test');",
+                question: "Zu welcher SQL-Kategorie gehört INSERT?",
                 options: [
-                    { text: "Die Dateien wurden nicht mit git add zum Staging hinzugefügt", correct: true },
-                    { text: "Man muss immer git push zuerst schreiben", correct: false },
-                    { text: "Commit-Nachrichten dürfen keine Anführungszeichen enthalten", correct: false }
+                    { text: "DML (Data Manipulation Language)", correct: true },
+                    { text: "DDL (Data Definition Language)", correct: false },
+                    { text: "DCL (Data Control Language)", correct: false }
                 ]
             }
         ]
     },
     {
-        name: "Semester 4: Rechnernetze & Betriebssysteme",
+        name: "Semester 5: Rechnernetze & Betriebssysteme",
         platforms: [
-            { x: 100, y: 435, w: 200, h: 30, label: "127.0.0.1:8080" },
-            { x: 700, y: 435, w: 200, h: 30, label: "SYN -> SYN-ACK -> ACK" },
-            { x: 400, y: 310, w: 180, h: 20, label: "pthread_mutex_lock()" },
-            { x: 150, y: 210, w: 170, h: 20, label: "chmod 755 script.sh" },
-            { x: 670, y: 160, w: 200, h: 20, label: "HTTP 200 OK" }
+            { x: 120, y: 435, w: 220, h: 30, label: "127.0.0.1:8080" },
+            { x: 680, y: 435, w: 240, h: 30, label: "SYN -> SYN-ACK -> ACK" },
+            { x: 400, y: 310, w: 180, h: 20, label: "pthread_mutex_lock();" },
+            { x: 400, y: 190, w: 180, h: 20, label: "HTTP 200 OK" }
         ],
         movingPlatforms: [
-            { x: 260, y: 375, w: 110, h: 18, minX: 210, maxX: 330, speed: 80, axis: "x", label: "TCP_Stream" },
-            { x: 540, y: 240, w: 110, h: 18, minY: 180, maxY: 310, speed: 75, axis: "y", label: "Scheduler" }
+            { x: 400, y: 250, w: 120, h: 18, minY: 190, maxY: 330, speed: 65, axis: "y", label: "Scheduler^v" }
         ],
         bugs: [
-            { x: 390, y: 285, minX: 330, maxX: 470, speed: 100, label: "RaceCond" },
-            { x: 690, y: 405, minX: 620, maxX: 770, speed: 120, label: "502_BadGW" }
+            { x: 400, y: 280, minX: 320, maxX: 480, speed: 85, label: "RaceCond" }
         ],
         coffees: [
-            { x: 400, y: 275 },
-            { x: 150, y: 175 },
-            { x: 700, y: 395 }
+            { x: 120, y: 395 },
+            { x: 400, y: 150 },
+            { x: 680, y: 395 }
         ],
         powerUps: [
-            { x: 150, y: 135, type: "shield", label: "Firewall-Schild" }
+            { x: 400, y: 350, type: "speed", label: "Turbo-Paket" }
         ],
-        goal: { x: 730, y: 125 },
+        goal: { x: 720, y: 395 },
         quizPool: [
-            {
-                code: "// OSI-Schichtenmodell: Schicht 3 vs. Schicht 4",
-                question: "Auf welcher OSI-Schicht arbeitet das IP-Protokoll (Routing)?",
-                options: [
-                    { text: "Schicht 3 (Vermittlungsschicht / Network Layer)", correct: true },
-                    { text: "Schicht 1 (Bitübertragungsschicht / Physical Layer)", correct: false },
-                    { text: "Schicht 7 (Anwendungsschicht / Application Layer)", correct: false }
-                ]
-            },
             {
                 code: "Thread A wartet auf Ressource 2, Thread B auf Ressource 1.",
                 question: "Wie nennt man diese klassische Blockade-Situation?",
@@ -205,54 +207,41 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "ssh user@dhbw-server -p 22",
-                question: "Welcher Standard-Port wird für unverschlüsseltes HTTP verwendet?",
+                code: "// OSI-Schichtenmodell",
+                question: "Auf welcher OSI-Schicht arbeitet das IP-Protokoll (Routing)?",
                 options: [
-                    { text: "Port 80 (und Port 443 für HTTPS)", correct: true },
-                    { text: "Port 21", correct: false },
-                    { text: "Port 3306", correct: false }
+                    { text: "Schicht 3 (Vermittlungsschicht / Network Layer)", correct: true },
+                    { text: "Schicht 1 (Bitübertragungsschicht)", correct: false },
+                    { text: "Schicht 7 (Anwendungsschicht)", correct: false }
                 ]
             }
         ]
     },
     {
-        name: "Semester 5: Software Engineering & Web",
+        name: "Semester 6: Software Engineering & Web",
         platforms: [
-            { x: 130, y: 435, w: 260, h: 30, label: "docker-compose up -d" },
-            { x: 430, y: 370, w: 170, h: 20, label: "npm run build" },
-            { x: 670, y: 300, w: 180, h: 20, label: "GET /api/v1/students" },
-            { x: 410, y: 220, w: 180, h: 20, label: "SOLID & Clean Code" },
-            { x: 140, y: 150, w: 210, h: 20, label: "// Studienarbeit_Final" }
+            { x: 400, y: 435, w: 800, h: 30, label: "docker-compose up -d" },
+            { x: 220, y: 340, w: 180, h: 20, label: "npm run build" },
+            { x: 580, y: 250, w: 200, h: 20, label: "GET /api/v1/dhbw" }
         ],
         movingPlatforms: [
-            { x: 270, y: 185, w: 110, h: 18, minX: 250, maxX: 330, speed: 70, axis: "x", label: "CI/CD_Pipe" }
+            { x: 400, y: 300, w: 130, h: 18, minX: 250, maxX: 550, speed: 80, axis: "x", label: "CI/CD_Pipeline" }
         ],
         bugs: [
-            { x: 420, y: 345, minX: 360, maxX: 500, speed: 110, label: "CORS_Err" },
-            { x: 400, y: 195, minX: 340, maxX: 480, speed: 115, label: "TechDebt" }
+            { x: 580, y: 225, minX: 480, maxX: 700, speed: 90, label: "CORS_Err" }
         ],
         coffees: [
-            { x: 430, y: 335 },
-            { x: 670, y: 265 },
-            { x: 410, y: 185 }
+            { x: 220, y: 300 },
+            { x: 580, y: 210 }
         ],
         powerUps: [
-            { x: 670, y: 220, type: "speed", label: "Caffeine-Overdrive" }
+            { x: 400, y: 260, type: "shield", label: "Clean-Code-Schild" }
         ],
-        goal: { x: 80, y: 115 },
+        goal: { x: 720, y: 210 },
         quizPool: [
             {
-                code: "// Entwurfsmuster (Design Patterns)",
-                question: "Welches Pattern stellt sicher, dass von einer Klasse nur eine Instanz existiert?",
-                options: [
-                    { text: "Singleton-Pattern", correct: true },
-                    { text: "Observer-Pattern", correct: false },
-                    { text: "Factory-Pattern", correct: false }
-                ]
-            },
-            {
                 code: "const res = await fetch('/api/data');",
-                question: "Welcher HTTP-Statuscode steht für 'Unauthorized' (fehlende Authentifizierung)?",
+                question: "Welcher HTTP-Statuscode steht für 'Unauthorized'?",
                 options: [
                     { text: "401 Unauthorized", correct: true },
                     { text: "201 Created", correct: false },
@@ -260,43 +249,86 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "// Agile Softwareentwicklung (Scrum)",
-                question: "Wer ist im Scrum-Team für die Priorisierung des Product Backlogs verantwortlich?",
+                code: "// Singleton Design Pattern",
+                question: "Was stellt das Singleton-Pattern sicher?",
                 options: [
-                    { text: "Der Product Owner", correct: true },
-                    { text: "Der Scrum Master", correct: false },
-                    { text: "Der Datenbank-Administrator", correct: false }
+                    { text: "Dass eine Klasse genau eine Instanz besitzt", correct: true },
+                    { text: "Dass Daten automatisch in SQL gespeichert werden", correct: false },
+                    { text: "Dass Threads niemals blockieren", correct: false }
                 ]
             }
         ]
     },
     {
-        name: "Semester 6: Bachelor-Kolloquium (BOSSFIGHT)",
+        name: "Semester 7: Praxisphase & Projektarbeit",
         platforms: [
-            { x: 400, y: 435, w: 800, h: 30, label: "public final class BachelorThesis extends Studium {" },
+            { x: 140, y: 435, w: 220, h: 30, label: "git checkout -b feature" },
+            { x: 660, y: 435, w: 220, h: 30, label: "git merge main" },
+            { x: 400, y: 320, w: 180, h: 20, label: "git push origin feature" }
+        ],
+        movingPlatforms: [
+            { x: 400, y: 370, w: 120, h: 18, minX: 260, maxX: 540, speed: 85, axis: "x", label: "MergeConflict<->" }
+        ],
+        bugs: [
+            { x: 400, y: 295, minX: 310, maxX: 490, speed: 95, label: "MergeErr" }
+        ],
+        coffees: [
+            { x: 140, y: 395 },
+            { x: 400, y: 280 },
+            { x: 660, y: 395 }
+        ],
+        powerUps: [
+            { x: 400, y: 240, type: "life", label: "+1 ECTS" }
+        ],
+        goal: { x: 720, y: 395 },
+        quizPool: [
+            {
+                code: "git commit -m "fix"
+# vergessen: git add .",
+                question: "Warum wurden die Änderungen nicht ins Repository übernommen?",
+                options: [
+                    { text: "Die Dateien wurden nicht mit git add zum Staging hinzugefügt", correct: true },
+                    { text: "Man muss immer git push zuerst schreiben", correct: false },
+                    { text: "Commit-Nachrichten dürfen keine Anführungszeichen enthalten", correct: false }
+                ]
+            },
+            {
+                code: "git pull origin main",
+                question: "Was bewirkt dieser Befehl?",
+                options: [
+                    { text: "Er holt Änderungen vom Remote-Server und merged sie in den lokalen Branch", correct: true },
+                    { text: "Er löscht das lokale Repository", correct: false },
+                    { text: "Er erstellt einen neuen Branch", correct: false }
+                ]
+            }
+        ]
+    },
+    {
+        name: "Semester 8: Bachelor-Kolloquium (BOSSFIGHT)",
+        platforms: [
+            { x: 400, y: 435, w: 800, h: 30, label: "public final class BachelorThesis {" },
             { x: 160, y: 320, w: 160, h: 20, label: "assertTrue(passed);" },
-            { x: 640, y: 320, w: 160, h: 20, label: "try { defend(); }" },
-            { x: 400, y: 220, w: 200, h: 20, label: "catch (Panic e) { breathe(); }" }
+            { x: 640, y: 320, w: 160, h: 20, label: "try { defend(); }" }
         ],
         movingPlatforms: [],
         bugs: [
-            { x: 160, y: 295, minX: 100, maxX: 220, speed: 95, label: "Plagiat?" },
-            { x: 640, y: 295, minX: 580, maxX: 700, speed: 95, label: "LaTeX_Err" }
+            { x: 160, y: 295, minX: 100, maxX: 220, speed: 85, label: "Plagiat?" },
+            { x: 640, y: 295, minX: 580, maxX: 700, speed: 85, label: "LaTeX_Err" }
         ],
         coffees: [
             { x: 160, y: 280 },
             { x: 640, y: 280 },
-            { x: 400, y: 180 }
+            { x: 400, y: 400 }
         ],
         powerUps: [
-            { x: 400, y: 390, type: "shield", label: "Kolloquiums-Schild" }
+            { x: 400, y: 360, type: "shield", label: "Kolloquiums-Schild" }
         ],
         boss: {
-            x: 560,
+            x: 400,
             y: 385,
-            minX: 220,
-            maxX: 680,
-            speed: 135,
+            minX: 200,
+            maxX: 600,
+            speed: 110,
             hp: 3,
             name: "LEGACY_MONOLITH_BOSS"
         },
@@ -304,7 +336,7 @@ export const LEVELS = [
         quizPool: [
             {
                 code: "// Finale Verteidigung der Bachelorarbeit",
-                question: "Welche Eigenschaft gehört NICHT zu den ACID-Prinzipien von Datenbanktransaktionen?",
+                question: "Welche Eigenschaft gehört NICHT zu den ACID-Prinzipien?",
                 options: [
                     { text: "Asynchronität (richtig wäre: Atomicity, Consistency, Isolation, Durability)", correct: true },
                     { text: "Atomicity (Atomarität)", correct: false },
@@ -313,20 +345,11 @@ export const LEVELS = [
             },
             {
                 code: "// Künstliche Intelligenz & Machine Learning",
-                question: "Wie nennt man es, wenn ein ML-Modell Trainingsdaten auswendig lernt und schlecht generalisiert?",
+                question: "Wie nennt man es, wenn ein ML-Modell Trainingsdaten auswendig lernt?",
                 options: [
                     { text: "Overfitting (Überanpassung)", correct: true },
                     { text: "Underfitting", correct: false },
                     { text: "Backpropagation", correct: false }
-                ]
-            },
-            {
-                code: "// Kryptographie & IT-Sicherheit",
-                question: "Was kennzeichnet asymmetrische Verschlüsselung (z. B. RSA)?",
-                options: [
-                    { text: "Ein Schlüsselpaar aus Public Key (verschlüsseln) und Private Key (entschlüsseln)", correct: true },
-                    { text: "Beide Seiten nutzen exakt dasselbe geheime Passwort", correct: false },
-                    { text: "Die Daten werden nur komprimiert, nicht verschlüsselt", correct: false }
                 ]
             }
         ]

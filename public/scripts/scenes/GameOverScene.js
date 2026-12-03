@@ -11,7 +11,6 @@ export class GameOverScene extends Phaser.Scene {
         const { width } = this.scale;
         const scoreSystem = this.registry.get("scoreSystem");
 
-        // Run im Top-5 Leaderboard speichern
         const top5 = scoreSystem.recordRunToLeaderboard(this.won ? "B.Sc. Grad" : "Student");
 
         const title = this.won
@@ -32,7 +31,6 @@ export class GameOverScene extends Phaser.Scene {
             color: "#cdd6f4"
         }).setOrigin(0.5);
 
-        // Leaderboard-Anzeige
         this.add.text(width / 2, 160, "--- TOP 5 LEADERBOARD ---", {
             fontFamily: "Courier New",
             fontSize: "15px",

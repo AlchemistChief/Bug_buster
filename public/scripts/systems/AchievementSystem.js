@@ -3,9 +3,9 @@ import { GAME_SETTINGS } from "../config/gameConfig.js";
 const ACHIEVEMENTS = [
     { id: "first_coffee", title: "Koffein-Junkie", desc: "Ersten Kaffee eingesammelt" },
     { id: "powerup_user", title: "Overclocked", desc: "Ein Power-Up aktiviert" },
-    { id: "semester_3", title: "Halbzeit!", desc: "Praxisphase (Semester 3) erreicht" },
+    { id: "semester_4", title: "Halbzeit!", desc: "Semester 4 erreicht" },
     { id: "boss_slayer", title: "Bug-Exterminator", desc: "Den Legacy-Boss besiegt" },
-    { id: "bachelor", title: "B.Sc. Informatik", desc: "Alle 6 Semester abgeschlossen" }
+    { id: "bachelor", title: "B.Sc. Informatik", desc: "Alle 8 Semester abgeschlossen" }
 ];
 
 export class AchievementSystem {

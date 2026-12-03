@@ -6,25 +6,7 @@ export class BootScene extends Phaser.Scene {
     create() {
         const g = this.make.graphics({ x: 0, y: 0, add: false });
 
-        // Player
-        g.fillStyle(0x89b4fa, 1);
-        g.fillRoundedRect(0, 0, 28, 28, 4);
-        g.fillStyle(0x11111b, 1);
-        g.fillRect(4, 7, 8, 5);
-        g.fillRect(16, 7, 8, 5);
-        g.generateTexture("player", 28, 28);
-        g.clear();
-
-        // Bug
-        g.fillStyle(0xf38ba8, 1);
-        g.fillRoundedRect(0, 0, 26, 26, 6);
-        g.fillStyle(0x11111b, 1);
-        g.fillCircle(8, 10, 2);
-        g.fillCircle(18, 10, 2);
-        g.generateTexture("bug", 26, 26);
-        g.clear();
-
-        // Boss (größerer Monolith-Gegner)
+        // Boss
         g.fillStyle(0xcba6f7, 1);
         g.fillRoundedRect(0, 0, 56, 56, 8);
         g.fillStyle(0x11111b, 1);

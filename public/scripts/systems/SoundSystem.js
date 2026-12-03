@@ -1,4 +1,3 @@
-// Web Audio API Synthesizer - funktioniert komplett ohne externe MP3/WAV-Dateien
 export class SoundSystem {
     constructor() {
         this.muted = false;
