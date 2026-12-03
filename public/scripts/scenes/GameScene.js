@@ -19,6 +19,7 @@ export class GameScene extends Phaser.Scene {
     create() {
         this.scoreSystem = this.registry.get("scoreSystem");
         this.soundSystem = this.registry.get("soundSystem");
+        this.soundSystem.startBackgroundMusic();
         this.achievementSystem = this.registry.get("achievementSystem");
         this.particleSystem = new ParticleSystem(this);
 
