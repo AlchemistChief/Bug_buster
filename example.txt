@@ -1,0 +1,430 @@
+Bei einer Stunde Zeit ist ein direkt spielbarer Web-Prototyp die beste Wahl, damit ihr sofort etwas Vorzeigbares habt und es bei Bedarf noch anpassen könnt.
+Hier ist das komplette, sofort laufende Spiel „Bug Buster: DHBW Edition“ als Single-File-Lösung (HTML + CSS + JavaScript).
+Spielprinzip & DHBW-Bezug
+ * Steuerung: Pfeiltasten (← / →) oder A / D zum Laufen, Leertaste oder W zum Springen.
+ * Ziel: Kämpfe dich durch den Quellcode des DHBW-Compiler-Servers, sammle Kaffee-Tassen (für den Boost/Score) und weiche Syntax-Fehlern sowie Endlosschleifen aus.
+ * KI- / Informatik-Rätsel: Am Ende jedes Levels blockiert ein Compiler-Error (Firewall) den Ausgang. Ein kleines Pop-up öffnet sich mit einem echten Code-Schnipsel (z. B. Java/Python-Grundlagen aus dem 1. Semester), das du reparieren musst, um das Level abzuschließen.
+Der fertige Code (index.html)
+Speichere diesen Code einfach in einer Datei namens index.html und öffne sie per Doppelklick im Browser (Chrome, Edge, Firefox):
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Bug Buster: DHBW Compiler Edition</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        h1 {
+            margin: 5px 0;
+            color: #f38ba8;
+            text-shadow: 2px 2px #11111b;
+        }
+        #hud {
+            display: flex;
+            gap: 30px;
+            font-size: 18px;
+            margin-bottom: 10px;
+            background: #313244;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid #585b70;
+        }
+        canvas {
+            background-color: #11111b;
+            border: 3px solid #89b4fa;
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(137, 180, 250, 0.2);
+        }
+        #quiz-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #181825;
+            border: 2px solid #a6e3a1;
+            padding: 25px;
+            border-radius: 10px;
+            width: 450px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+        }
+        #quiz-modal h2 {
+            margin-top: 0;
+            color: #a6e3a1;
+        }
+        pre {
+            background: #11111b;
+            padding: 12px;
+            border-radius: 5px;
+            color: #f9e2af;
+            overflow-x: auto;
+        }
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px;
+            background: #313244;
+            color: #cdd6f4;
+            border: 1px solid #585b70;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            font-size: 14px;
+        }
+        .quiz-btn:hover {
+            background: #45475a;
+            border-color: #89b4fa;
+        }
+        #controls-hint {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #a6adc8;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐞 BUG BUSTER // DHBW-COMPILER</h1>
+    <div id="hud">
+        <span>Semester (Level): <strong id="level-display">1</strong></span>
+        <span>Kaffee-Punkte: <strong id="score-display">0</strong></span>
+        <span>ECTS (Leben): <strong id="lives-display">3</strong></span>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+    <div id="controls-hint">Steuerung: [A / D] oder [← / →] zum Laufen | [W / Leertaste] zum Springen</div>
+
+    <!-- Code-Rätsel Modal -->
+    <div id="quiz-modal">
+        <h2 id="quiz-title">⚠️ COMPILER ERROR GEFUNDEN!</h2>
+        <p id="quiz-desc">Fixe den Bug, um die Firewall zum nächsten Semester zu öffnen:</p>
+        <pre id="quiz-code"></pre>
+        <div id="quiz-options"></div>
+    </div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Spielzustand
+let currentLevel = 0;
+let score = 0;
+let lives = 3;
+let quizActive = false;
+
+// Spieler
+const player = {
+    x: 50,
+    y: 350,
+    width: 28,
+    height: 28,
+    vx: 0,
+    vy: 0,
+    speed: 4.5,
+    jumpPower: -11,
+    grounded: false,
+    color: "#89b4fa"
+};
+
+const gravity = 0.5;
+const keys = {};
+
+// Level-Daten (Plattformen als Code-Zeilen, Bugs als Gegner, Kaffee als Items)
+const levels = [
+    {
+        platforms: [
+            { x: 0, y: 420, w: 800, h: 30, text: "public static void main(String[] args) {" },
+            { x: 180, y: 330, w: 180, h: 20, text: "int x = 10;" },
+            { x: 430, y: 260, w: 200, h: 20, text: "while(studiumAktiv)" },
+            { x: 640, y: 180, w: 140, h: 20, text: "return 0; }" }
+        ],
+        bugs: [
+            { x: 220, y: 305, w: 25, h: 25, vx: 1.5, minX: 180, maxX: 335, label: "NullPtr" },
+            { x: 450, y: 395, w: 25, h: 25, vx: 2.2, minX: 300, maxX: 650, label: "404" }
+        ],
+        coffees: [
+            { x: 250, y: 290, collected: false },
+            { x: 510, y: 220, collected: false },
+            { x: 700, y: 380, collected: false }
+        ],
+        goal: { x: 720, y: 130, w: 35, h: 50 },
+        quiz: {
+            code: "for (int i = 0; i < 5; i--) {\n  System.out.println(\"DHBW\");\n}",
+            question: "Warum stürzt dieser Code ab?",
+            options: [
+                { text: "Endlosschleife: i-- zählt ins Negative statt hoch (i++)", correct: true },
+                { text: "System.out.println braucht ein Komma am Ende", correct: false },
+                { text: "int darf nicht 0 sein", correct: false }
+            ]
+        }
+    },
+    {
+        platforms: [
+            { x: 0, y: 420, w: 250, h: 30, text: "// Praxisphase Start" },
+            { x: 310, y: 360, w: 150, h: 20, text: "git push --force" },
+            { x: 520, y: 290, w: 150, h: 20, text: "SELECT * FROM klausuren" },
+            { x: 280, y: 210, w: 180, h: 20, text: "if (kaffee == 0) sleep();" },
+            { x: 550, y: 140, w: 220, h: 20, text: "// Bachelorarbeit.pdf" }
+        ],
+        bugs: [
+            { x: 320, y: 335, w: 25, h: 25, vx: 1.8, minX: 310, maxX: 435, label: "MergeErr" },
+            { x: 300, y: 185, w: 25, h: 25, vx: 2.0, minX: 280, maxX: 435, label: "Infinite" }
+        ],
+        coffees: [
+            { x: 370, y: 320, collected: false },
+            { x: 580, y: 250, collected: false },
+            { x: 350, y: 170, collected: false }
+        ],
+        goal: { x: 710, y: 90, w: 35, h: 50 },
+        quiz: {
+            code: "String uni = \"DHBW\";\nif (uni = \"DHBW\") {\n  return true;\n}",
+            question: "Welcher Syntaxfehler steckt in der if-Abfrage?",
+            options: [
+                { text: "Zuweisung (=) statt Vergleich (== / .equals()) genutzt", correct: true },
+                { text: "Strings müssen in einfachen Anführungszeichen stehen", correct: false },
+                { text: "return true ist in Java verboten", correct: false }
+            ]
+        }
+    }
+];
+
+// Tastatureingaben
+window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if ((e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") && player.grounded && !quizActive) {
+        player.vy = player.jumpPower;
+        player.grounded = false;
+    }
+});
+window.addEventListener("keyup", e => keys[e.code] = false);
+
+function resetPlayer() {
+    player.x = 40;
+    player.y = 350;
+    player.vx = 0;
+    player.vy = 0;
+}
+
+function updateHUD() {
+    document.getElementById("level-display").innerText = currentLevel + 1;
+    document.getElementById("score-display").innerText = score;
+    document.getElementById("lives-display").innerText = lives;
+}
+
+function openQuiz() {
+    quizActive = true;
+    const modal = document.getElementById("quiz-modal");
+    const quizData = levels[currentLevel].quiz;
+    document.getElementById("quiz-code").innerText = quizData.code;
+    document.getElementById("quiz-desc").innerText = quizData.question;
+
+    const optionsDiv = document.getElementById("quiz-options");
+    optionsDiv.innerHTML = "";
+
+    quizData.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-btn";
+        btn.innerText = "> " + opt.text;
+        btn.onclick = () => {
+            if (opt.correct) {
+                modal.style.display = "none";
+                quizActive = false;
+                score += 50;
+                nextLevel();
+            } else {
+                alert("❌ Syntax Error! Falsche Antwort. Versuch es nochmal!");
+            }
+        };
+        optionsDiv.appendChild(btn);
+    });
+
+    modal.style.display = "block";
+}
+
+function nextLevel() {
+    currentLevel++;
+    if (currentLevel >= levels.length) {
+        alert("🎓 GLÜCKWUNSCH! Du hast alle Bugs gefixt und deinen DHBW-Bachelor bestanden! Endpunktzahl: " + score);
+        currentLevel = 0;
+        score = 0;
+        lives = 3;
+        levels.forEach(lvl => lvl.coffees.forEach(c => c.collected = false));
+    }
+    resetPlayer();
+    updateHUD();
+}
+
+function update() {
+    if (quizActive) return;
+
+    // Horizontale Bewegung
+    if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -player.speed;
+    else if (keys["ArrowRight"] || keys["KeyD"]) player.vx = player.speed;
+    else player.vx = 0;
+
+    player.x += player.vx;
+    player.vy += gravity;
+    player.y += player.vy;
+    player.grounded = false;
+
+    const lvl = levels[currentLevel];
+
+    // Plattform-Kollision
+    lvl.platforms.forEach(p => {
+        if (player.x < p.x + p.w &&
+            player.x + player.width > p.x &&
+            player.y + player.height > p.y &&
+            player.y + player.height - player.vy <= p.y + 5) {
+            player.y = p.y - player.height;
+            player.vy = 0;
+            player.grounded = true;
+        }
+    });
+
+    // Bildschirmränder & Absturz
+    if (player.x < 0) player.x = 0;
+    if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+    if (player.y > canvas.height) {
+        lives--;
+        updateHUD();
+        if (lives <= 0) {
+            alert("💀 Exmatrikuliert! Zu viele Exceptions. Neustart!");
+            currentLevel = 0;
+            lives = 3;
+            score = 0;
+        }
+        resetPlayer();
+    }
+
+    // Bugs (Gegner) bewegen & prüfen
+    lvl.bugs.forEach(b => {
+        b.x += b.vx;
+        if (b.x <= b.minX || b.x >= b.maxX) b.vx *= -1;
+
+        if (player.x < b.x + b.w &&
+            player.x + player.width > b.x &&
+            player.y < b.y + b.h &&
+            player.y + player.height > b.y) {
+            lives--;
+            updateHUD();
+            resetPlayer();
+            if (lives <= 0) {
+                alert("💀 Blue Screen of Death! Spiel vorbei.");
+                currentLevel = 0;
+                lives = 3;
+                score = 0;
+                updateHUD();
+            }
+        }
+    });
+
+    // Kaffee einsammeln
+    lvl.coffees.forEach(c => {
+        if (!c.collected &&
+            player.x < c.x + 20 &&
+            player.x + player.width > c.x &&
+            player.y < c.y + 20 &&
+            player.y + player.height > c.y) {
+            c.collected = true;
+            score += 10;
+            updateHUD();
+        }
+    });
+
+    // Ziel (Firewall) erreichen
+    const g = lvl.goal;
+    if (player.x < g.x + g.w &&
+        player.x + player.width > g.x &&
+        player.y < g.y + g.h &&
+        player.y + player.height > g.y) {
+        openQuiz();
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const lvl = levels[currentLevel];
+
+    // Hintergrund-Dekoration (Matrix/Code-Optik)
+    ctx.fillStyle = "rgba(137, 180, 250, 0.05)";
+    ctx.font = "14px Courier New";
+    for (let i = 0; i < 15; i++) {
+        ctx.fillText("01000100 01001000 01000010 01010111 // DHBW_KERNEL", 20, i * 30 + 20);
+    }
+
+    // Plattformen (Code-Blöcke)
+    lvl.platforms.forEach(p => {
+        ctx.fillStyle = "#313244";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = "#89b4fa";
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+        ctx.fillStyle = "#a6e3a1";
+        ctx.font = "11px Courier New";
+        ctx.fillText(p.text, p.x + 6, p.y + 14);
+    });
+
+    // Kaffee-Items
+    lvl.coffees.forEach(c => {
+        if (!c.collected) {
+            ctx.font = "18px Arial";
+            ctx.fillText("☕", c.x, c.y + 16);
+        }
+    });
+
+    // Bugs (Gegner)
+    lvl.bugs.forEach(b => {
+        ctx.fillStyle = "#f38ba8";
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = "#11111b";
+        ctx.font = "bold 9px Courier New";
+        ctx.fillText("BUG", b.x + 4, b.y + 16);
+    });
+
+    // Ziel (Server-Terminal)
+    const g = lvl.goal;
+    ctx.fillStyle = "#a6e3a1";
+    ctx.fillRect(g.x, g.y, g.w, g.h);
+    ctx.fillStyle = "#11111b";
+    ctx.font = "bold 10px Courier New";
+    ctx.fillText("EXIT", g.x + 5, g.y + 28);
+
+    // Spieler (Programmierer-Avatar)
+    ctx.fillStyle = player.color;
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+    // Brille als Informatik-Detail
+    ctx.fillStyle = "#11111b";
+    ctx.fillRect(player.x + 4, player.y + 6, 8, 5);
+    ctx.fillRect(player.x + 16, player.y + 6, 8, 5);
+}
+
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+updateHUD();
+gameLoop();
+</script>
+
+</body>
+</html>
+
+Wie ihr die restliche Zeit (ca. 45 Minuten) optimal nutzt:
+ * Testen & Anpassen (15 Min): Öffnet die Datei im Browser und spielt die zwei Level durch. Im levels-Array im JavaScript-Teil könnt ihr kinderleicht ein 3. Level hinzufügen (einfach einen Block kopieren und Koordinaten sowie eine neue DHBW-Quizfrage eintragen).
+ * DHBW-Branding einbauen (10 Min): Ändert Farben oder Texte auf euren konkreten Kurs (z. B. Wirtschaftsinformatik, Angewandte Informatik oder den Namen eures Dozenten als Endboss).
+ * Präsentation vorbereiten (20 Min): Erklärt kurz, wie ihr die KI genutzt habt (Ideenfindung, Level-Design, Code-Generierung der Physik-Engine und Debugging) und lasst jemanden aus dem Kurs das Spiel live am Beamer anspielen.

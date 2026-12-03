@@ -1,0 +1,31 @@
+## Vibe-Coding Workshop Allgemein
+Ziel des Workshops ist es, in Ihrer 3er-Gruppe via Vibe-Coding ein Spiel zu generieren. Heute sollen Sie also bewusst möglichst viel KI einsetzen, von der Ideenfindung bis zur Codegenerierung.
+
+## Workshop Teil 1
+**Ziel erste Stunde:**
+- Dreiergruppe in Moodle anlegen (wenn es nicht aufgeht, Zweiergruppe)
+- Spiel mit Bezug zur DHBW und/oder Informatik-Studium erstellen
+- \>1000 Zeilen Code generieren
+- Im Moodle-Kurs einen Screenshot des Spiels + Prompt hochladen
+
+**Vorgehen**
+- Sie brainstormen Spielideen **gemeinsam mit KI** (z. B. "gib mir 5 einfache Browser-Game-Konzepte mit Catch/Avoid/Collect-Mechanik").
+-  intuitiv drauflos-prompten, erlaubt: Ergebnis kaum/nicht prüfen, bei Fehlern neu prompten statt debuggen
+- KI Nutzung für alle Schritte (Ideenfindung, Spielbeschreibung, Sparring Partner, Umsetzung ... )
+- Nutzung einer beliebigen KI - Gemini, Claude, ChatGpt, Duck.ai, AskAlma,...
+- Bei Bedarf: nutzen Sie das Game-Template aus Moodle als Einstieg für den Prompt und fülle die einzelnen Passagen in Zusammenarbeit mit KI aus.
+- Wenn Sie schon Vorkenntnisse haben: Schauen Sie mal in den Code, den die KI ausspuckt
+
+**Anforderungen**
+- MUSS: DHBW Bezug
+- javascript mit Phaser.js
+
+
+## Workshop Teil 2
+Im zweiten Teil des Workshops sollen Sie den Entwicklungsprozess fortsetzen, reflektieren, und ein Gewinner-Spiel küren
+
+Schritte:
+- Spiel verbessern
+- Spiel in Moodle abgeben
+- Reflexionsbogen (Umfrage) ausfüllen
+- Vorstellung der Spiele im Kurs + Wahl des besten Kursspiels

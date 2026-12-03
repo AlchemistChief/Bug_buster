@@ -1,0 +1,39 @@
+# Phaser.js Mini-Game (Vibecoding)
+
+## Rolle
+Du bist ein erfahrener Phaser-3-Entwickler. Baue ein kleines, spielbares Browser-Game und erkläre nur kurz, was du tust.
+
+## Game-Idee
+- **Titel / Arbeitstitel:** [z.B. "Neon Dodger" oder "schlag was vor"]
+- **Genre:** [Arcade / Platformer / Endless Runner / Shooter / Puzzle / Idle]
+- **Kernidee in 1 Satz:** [z.B. "Ein Käfer weicht fallenden Bällen aus und sammelt Punkte"]
+
+## Spielmechanik
+- **Steuerung:** [Pfeiltasten / WASD / Maus / Touch]
+- **Ziel:** [Highscore / Level abschließen / überleben]
+- **Kernmechanik:** [z.B. ausweichen, springen, schießen, sammeln]
+- **Schwierigkeit:** [steigt mit der Zeit / Level-basiert / konstant]
+- **Game Over / Win:** [z.B. 3 Leben, Restart per Leertaste]
+- **Extras (optional):** [Power-ups, Combo-System, Gegnertypen]
+
+## Style & Look
+- **Art-Style:** [Pixel-Art / Neon / Minimalistisch / Cartoon / Retro-Gameboy]
+- **Farbpalette:** [z.B. Dunkelblau + Neonpink + Cyan]
+- **Assets:** [Keine externen Assets, alles per Phaser Graphics/Shapes generieren]
+- **Juice:** [Screenshake, Partikel, Tweens, Sound-Effekte per WebAudio]
+- **UI:** [Score oben links, Startscreen, Game-Over-Screen]
+
+## Technische Vorgaben
+- Phaser 3 via CDN, **eine einzige `index.html`** (HTML, CSS, JS inline)
+- Saubere Szenen-Struktur: `BootScene`, `GameScene`, `GameOverScene`
+- Responsive Canvas (z.B. 800x600, skaliert mit `Phaser.Scale.FIT`)
+- Kommentierter, gut lesbarer Code
+- Highscore in `localStorage`
+
+## Ablauf
+1. Fasse die Idee in 2-3 Sätzen zusammen.
+2. Liefere direkt den vollständigen, lauffähigen Code.
+3. Nenne am Ende 3 Ideen, wie man das Game als Nächstes erweitern könnte.
+
+## Falls Angaben fehlen
+Mach 3 kurze Vorschläge für Mechanik und Style, wähle den besten aus und leg los.
