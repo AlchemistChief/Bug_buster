@@ -8,6 +8,7 @@ export class QuizScene extends Phaser.Scene {
     }
 
     init(data) {
+        this.answerLocked = false;
         this.quizSystem = new QuizSystem(data.quizData);
     }
 

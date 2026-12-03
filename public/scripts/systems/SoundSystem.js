@@ -22,7 +22,7 @@ export class SoundSystem {
         }
 
         if (this.context?.state === "suspended") {
-            this.context.resume().catch(() => {});
+            this.context.resume().catch(() => { });
         }
         return this.context;
     }
@@ -55,7 +55,7 @@ export class SoundSystem {
 
     startBackgroundMusic() {
         this.musicRequested = true;
-        if (this.muted || this.musicUnavailable || typeof Audio === "undefined") return;
+        if (!GAME_SETTINGS.backgroundMusicPath || this.muted || this.musicUnavailable || typeof Audio === "undefined") return;
 
         if (!this.music) {
             try {
@@ -76,7 +76,7 @@ export class SoundSystem {
         // and game start handlers call initContext(), and this method is safe
         // to call again after that gesture.
         const playResult = this.music.play();
-        if (playResult?.catch) playResult.catch(() => {});
+        if (playResult?.catch) playResult.catch(() => { });
     }
 
     stopBackgroundMusic() {
