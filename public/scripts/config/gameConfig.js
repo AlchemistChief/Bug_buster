@@ -13,5 +13,5 @@ export const GAME_SETTINGS = {
     highScoreKey: "bug_buster_dhbw_highscore_v7",
     leaderboardKey: "bug_buster_dhbw_leaderboard_v7",
     achievementsKey: "bug_buster_dhbw_achievements_v7",
-    backgroundMusicPath: "assets/audio/Background.mp3",
+    backgroundMusicPath: "assets/sounds/Background.mp3",
 };
