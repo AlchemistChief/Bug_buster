@@ -20,20 +20,22 @@ export class Player {
         this.lastPlatformY = y;
         this.jumpBufferRemaining = 0;
         this.coyoteRemaining = 0;
+        this.walkAnimTimer = 0;
+        this.walkFrame = false;
 
         this.gameObject = scene.physics.add.sprite(x, y, "player");
         this.gameObject.setDepth(10);
         this.gameObject.setCollideWorldBounds(false);
 
-        // The texture is 26x22. A slightly inset body avoids collisions on
+        // The texture is 28x32. A slightly inset body avoids collisions on
         // transparent/rounded corners while staying close to the visible art.
-        this.gameObject.body.setSize(22, 18);
-        this.gameObject.body.setOffset(2, 2);
+        this.gameObject.body.setSize(22, 26);
+        this.gameObject.body.setOffset(3, 4);
         this.gameObject.body.setGravityY(GAME_SETTINGS.gravity);
         this.gameObject.body.setBounce(0);
         this.gameObject.body.setMaxVelocity(420, 900);
 
-        this.shieldGraphic = scene.add.circle(x, y, 22)
+        this.shieldGraphic = scene.add.circle(x, y, 23)
             .setStrokeStyle(2, 0x94e2d5)
             .setDepth(9)
             .setVisible(false);
@@ -100,6 +102,22 @@ export class Player {
         }
 
         body.setVelocityX(velocityX);
+
+        // Dezente Laufanimation beim Gehen am Boden
+        if (typeof this.gameObject.setTexture === "function") {
+            if (velocityX !== 0 && grounded) {
+                this.walkAnimTimer += frameDelta;
+                if (this.walkAnimTimer >= 130) {
+                    this.walkAnimTimer = 0;
+                    this.walkFrame = !this.walkFrame;
+                    this.gameObject.setTexture(this.walkFrame ? "player_walk" : "player");
+                }
+            } else {
+                this.walkAnimTimer = 0;
+                this.walkFrame = false;
+                this.gameObject.setTexture("player");
+            }
+        }
 
         const canJump = grounded || this.coyoteRemaining > 0;
         if (this.jumpBufferRemaining > 0 && canJump) {

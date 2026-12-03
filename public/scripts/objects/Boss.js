@@ -13,17 +13,26 @@ export class Boss {
         this.sprite = scene.physics.add.sprite(data.x, data.y, "boss");
         this.sprite.body.setAllowGravity(false);
         this.sprite.body.setImmovable(true);
-        this.sprite.body.setSize(44, 48);
-        this.sprite.body.setOffset(6, 4);
+        this.sprite.body.setSize(50, 52);
+        this.sprite.body.setOffset(7, 6);
         this.sprite.setVelocityX(this.speed);
 
-        this.label = scene.add.text(data.x, data.y - 42, `${data.name || "LEGACY_BOSS"} [${this.hp}/${this.maxHp} HP]`, {
+        scene.tweens.add({
+            targets: this.sprite,
+            scaleY: 1.04,
+            scaleX: 0.98,
+            duration: 450,
+            yoyo: true,
+            repeat: -1
+        });
+
+        this.label = scene.add.text(data.x, data.y - 46, `${data.name || "LEGACY_BOSS"} [${this.hp}/${this.maxHp} HP]`, {
             fontFamily: "Courier New",
             fontSize: "11px",
             color: "#cba6f7",
             fontStyle: "bold",
             backgroundColor: "#181825",
-            padding: { x: 3, y: 1 }
+            padding: { x: 4, y: 2 }
         }).setOrigin(0.5).setDepth(5);
     }
 
@@ -59,7 +68,7 @@ export class Boss {
             this.sprite.setVelocityX(-this.speed);
         }
 
-        this.label.setPosition(this.sprite.x, this.sprite.y - 42);
+        this.label.setPosition(this.sprite.x, this.sprite.y - 46);
         this.label.setText(`LEGACY_BOSS [${this.hp}/${this.maxHp} HP]`);
     }
 }
