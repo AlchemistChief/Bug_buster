@@ -11,7 +11,7 @@ export class Player {
         this.speedBoostActive = false;
         this.invulnerable = false;
 
-        // Container für detailreichen Studenten (Body + Hoodie + Kopf/Brille + Laptop)
+        // Phaser Container für den detailreichen Studenten
         this.container = scene.add.container(x, y);
         scene.physics.world.enable(this.container);
         this.container.body.setSize(26, 34);
@@ -53,13 +53,13 @@ export class Player {
 
         if (inputSystem.isLeftDown()) {
             vx = -currentSpeed;
-            this.container.setScale(-1, 1); // Spiegeln nach links
+            this.container.setScale(-1, 1);
         } else if (inputSystem.isRightDown()) {
             vx = currentSpeed;
-            this.container.setScale(1, 1); // Nach rechts
+            this.container.setScale(1, 1);
         }
 
-        // Plattform-Mitnahme anwenden, wenn der Spieler auf dem Boden steht
+        // Plattform-Mitnahme anwenden, wenn der Spieler auf einer beweglichen Plattform steht
         if (this.container.body.touching.down && this.currentPlatform && this.currentPlatform.active) {
             const dx = this.currentPlatform.x - this.lastPlatformX;
             const dy = this.currentPlatform.y - this.lastPlatformY;
@@ -71,12 +71,13 @@ export class Player {
             this.lastPlatformX = this.currentPlatform.x;
             this.lastPlatformY = this.currentPlatform.y;
         }
-        this.currentPlatform = null; // Wird im nächsten Frame neu gesetzt falls Kollision
+        this.currentPlatform = null;
 
+        // WICHTIG: Bei Phaser-Containern muss setVelocityX / setVelocityY auf container.body aufgerufen werden!
         this.container.body.setVelocityX(vx);
 
         if (inputSystem.isJumpJustPressed() && this.container.body.touching.down) {
-            this.container.setVelocityY(GAME_SETTINGS.jumpVelocity);
+            this.container.body.setVelocityY(GAME_SETTINGS.jumpVelocity);
             if (this.soundSystem) this.soundSystem.playJump();
         }
 
@@ -90,10 +91,12 @@ export class Player {
 
     activateSpeedBoost(durationMs = 6000) {
         this.speedBoostActive = true;
-        this.container.setTint(0xf9e2af);
+        this.bodyRect.setFillStyle(0xf9e2af);
         this.scene.time.delayedCall(durationMs, () => {
             this.speedBoostActive = false;
-            if (this.container.active) this.container.clearTint();
+            if (this.bodyRect && this.bodyRect.active) {
+                this.bodyRect.setFillStyle(0x89b4fa);
+            }
         });
     }
 

@@ -6,7 +6,6 @@ export class CollisionSystem {
     setup(player, platforms, movingPlatformsGroup, bugs, coffees, powerUps, terminal, boss, callbacks) {
         this.scene.physics.add.collider(player.sprite, platforms);
         this.scene.physics.add.collider(player.sprite, movingPlatformsGroup, (pSprite, mpSprite) => {
-            // Übergabe der Plattform-Geschwindigkeit an den Player zur Mitnahme
             if (player.onMovingPlatform) {
                 player.onMovingPlatform(mpSprite);
             }

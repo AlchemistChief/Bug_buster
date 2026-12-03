@@ -141,7 +141,7 @@ export class GameScene extends Phaser.Scene {
                                     this.player.sprite.y < boss.sprite.y - 18;
 
                     if (isStomp) {
-                        this.player.sprite.setVelocityY(-340);
+                        this.player.sprite.body.setVelocityY(-340);
                         this.soundSystem.playBossStomp();
                         this.particleSystem.burst(boss.sprite.x, boss.sprite.y, 0xcba6f7, 18);
                         const killed = boss.takeDamage();

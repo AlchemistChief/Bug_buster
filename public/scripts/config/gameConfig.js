@@ -9,7 +9,7 @@ export const GAME_SETTINGS = {
     coffeePoints: 10,
     quizBonus: 50,
     bossHitPoints: 25,
-    highScoreKey: "bug_buster_dhbw_highscore_v4",
-    leaderboardKey: "bug_buster_dhbw_leaderboard_v4",
-    achievementsKey: "bug_buster_dhbw_achievements_v4"
+    highScoreKey: "bug_buster_dhbw_highscore_v7",
+    leaderboardKey: "bug_buster_dhbw_leaderboard_v7",
+    achievementsKey: "bug_buster_dhbw_achievements_v7"
 };

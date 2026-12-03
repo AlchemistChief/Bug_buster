@@ -42,14 +42,12 @@ export class SoundSystem {
         if (this.isMusicPlaying) return;
         this.isMusicPlaying = true;
 
-        // Ein entspannter 8-Bit Chiptune Lo-Fi Loop passend zum DHBW-Informatik-Setting
         const melodyNotes = [220, 247, 261, 293, 329, 349, 392, 440];
         let step = 0;
 
         this.musicInterval = setInterval(() => {
             if (this.muted || !this.isMusicPlaying) return;
             const note = melodyNotes[step % melodyNotes.length];
-            // Bass-Begleitung abwechselnd
             if (step % 2 === 0) {
                 this.playTone(110, "triangle", 0.3, 0.05);
             }

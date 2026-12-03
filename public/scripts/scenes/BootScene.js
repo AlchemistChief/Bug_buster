@@ -6,6 +6,15 @@ export class BootScene extends Phaser.Scene {
     create() {
         const g = this.make.graphics({ x: 0, y: 0, add: false });
 
+        // Bug (rotes Monster-Sprite)
+        g.fillStyle(0xf38ba8, 1);
+        g.fillRoundedRect(0, 0, 26, 22, 5);
+        g.fillStyle(0x11111b, 1);
+        g.fillRect(5, 6, 5, 5);
+        g.fillRect(16, 6, 5, 5);
+        g.generateTexture("bug", 26, 22);
+        g.clear();
+
         // Boss
         g.fillStyle(0xcba6f7, 1);
         g.fillRoundedRect(0, 0, 56, 56, 8);

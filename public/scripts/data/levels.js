@@ -277,7 +277,7 @@ export const LEVELS = [
         goal: { x: 720, y: 395 },
         quizPool: [
             {
-                code: "git commit -m \"fix\"\n# vergessen: git add .",
+                code: 'git commit -m "fix"\n# vergessen: git add .',
                 question: "Warum wurden die Änderungen nicht ins Repository übernommen?",
                 options: [
                     { text: "Die Dateien wurden nicht mit git add zum Staging hinzugefügt", correct: true },
