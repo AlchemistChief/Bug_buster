@@ -1,0 +1,11 @@
+{
+  "name": "bug-buster-dhbw-edition",
+  "version": "8.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modularer DHBW-Platformer mit Phaser 3",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --test tests/*.test.js"
+  }
+}

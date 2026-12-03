@@ -11,6 +11,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         const scoreSystem = this.registry.get("scoreSystem");
         const soundSystem = this.registry.get("soundSystem");
+        soundSystem.stopBackgroundMusic();
         scoreSystem.reset();
 
         this.add.text(width / 2, 65, "BUG BUSTER", {
@@ -26,62 +27,62 @@ export class MainMenuScene extends Phaser.Scene {
             color: "#89b4fa"
         }).setOrigin(0.5);
 
-        const board = scoreSystem.getLeaderboard().slice(0, 3);
-        let boardText = "🏆 TOP HIGHSCORES: ";
-        boardText += board.length > 0
-            ? board.map((b, i) => `#${i + 1} ${b.score} Pkt`).join(" | ")
+        const leaderboard = scoreSystem.getLeaderboard().slice(0, 3);
+        const leaderboardText = leaderboard.length > 0
+            ? leaderboard.map((entry, index) => `#${index + 1} ${entry.score} Pkt`).join(" | ")
             : "Noch keine Einträge";
 
-        this.add.text(width / 2, 148, boardText, {
+        this.add.text(width / 2, 148, `🏆 TOP HIGHSCORES: ${leaderboardText}`, {
             fontFamily: "Courier New",
             fontSize: "13px",
             color: "#f9e2af"
         }).setOrigin(0.5);
 
-        const makeBtn = (y, text, bg, fg, callback) => {
-            const btn = this.add.text(width / 2, y, text, {
+        const makeButton = (y, label, backgroundColor, color, callback) => {
+            const button = this.add.text(width / 2, y, label, {
                 fontFamily: "Courier New",
                 fontSize: "18px",
-                color: fg,
-                backgroundColor: bg,
+                color,
+                backgroundColor,
                 padding: { x: 18, y: 9 }
             }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
-            btn.on("pointerdown", () => {
+            button.on("pointerdown", () => {
                 soundSystem.initContext();
                 callback();
             });
-            return btn;
+            return button;
         };
 
-        makeBtn(215, "[ SPIEL STARTEN (ENTER) ]", "#a6e3a1", "#11111b", () => {
-            this.scene.start("GameScene");
-        });
-
-        makeBtn(270, "[ TUTORIAL & STEUERUNG ]", "#313244", "#cdd6f4", () => {
+        const startGame = () => this.scene.start("GameScene");
+        makeButton(215, "[ SPIEL STARTEN (ENTER) ]", "#a6e3a1", "#11111b", startGame);
+        makeButton(270, "[ TUTORIAL & STEUERUNG ]", "#313244", "#cdd6f4", () => {
             this.scene.start("TutorialScene");
         });
 
-        const muteBtn = makeBtn(
+        const muteButton = makeButton(
             325,
             soundSystem.muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]",
             "#313244",
             "#89dceb",
             () => {
-                soundSystem.muted = !soundSystem.muted;
-                muteBtn.setText(soundSystem.muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]");
+                const muted = soundSystem.toggleMuted();
+                muteButton.setText(muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]");
             }
         );
 
-        this.add.text(width / 2, 395, "Pause im Spiel: [ESC] oder [P]  |  Mobile Touch-Buttons aktiv", {
+        this.add.text(width / 2, 395, "Pause: [ESC] / [P]  |  Bewegung: A/D oder Pfeile  |  Sprung: W/Space", {
             fontFamily: "Courier New",
-            fontSize: "12px",
+            fontSize: "11px",
             color: "#a6adc8"
         }).setOrigin(0.5);
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.inputSystem.destroy());
     }
 
     update() {
         if (this.inputSystem.isStartJustPressed()) {
+            this.registry.get("soundSystem").initContext();
             this.scene.start("GameScene");
         }
     }

@@ -1,0 +1,110 @@
+BUG BUSTER: DHBW EDITION
+=========================
+
+Projektstruktur (bereinigte und korrigierte Version)
+---------------------------------------------------
+
+Bug_buster/
+├── index.html                         # Weiterleitung auf public/index.html
+├── package.json                       # Testskripte, keine Laufzeit-Abhängigkeiten
+├── README.md                          # Start, Steuerung, Audio und Tests
+├── structure.txt                      # Diese aktualisierte Strukturübersicht
+├── tests/
+│   ├── collisionSystem.test.js        # Einweg-Plattformkollisionen
+│   ├── javascriptSyntax.test.js       # Syntaxprüfung aller JS-Dateien
+│   ├── levelValidation.test.js        # Leveldaten, Sprungpfade und Plattformgrenzen
+│   ├── modulePaths.test.js            # Prüfung aller lokalen Importpfade
+│   ├── movingPlatform.test.js         # Plattformbewegung, Grenzen und Aufräumen
+│   └── playerPhysics.test.js          # Hitbox, Plattform-Mitnahme, Sprung und Respawn
+└── public/
+    ├── index.html                     # Phaser-Einstiegspunkt
+    ├── css/
+    │   ├── base.css                   # Reset, Basisfarben, Touch-Verhalten
+    │   └── layout.css                 # Responsiver Canvas und Game-Container
+    ├── assets/
+    │   └── sounds/
+    │       └── README.txt             # Speicherort und Hinweise zu background.mp3
+    └── scripts/
+        ├── main.js                    # Phaser-Setup und Szenenregistrierung
+        ├── config/
+        │   └── gameConfig.js          # Auflösung, Physik, Sprung-Timing und Speicher-Keys
+        ├── data/
+        │   └── levels.js              # Acht Semester-Level und Quizfragen
+        ├── scenes/
+        │   ├── BootScene.js           # Generiert Player-, Bug-, Boss- und Objekttexturen
+        │   ├── MainMenuScene.js       # Hauptmenü, Highscores und Ton-Schalter
+        │   ├── TutorialScene.js       # Steuerung und Erfolge
+        │   ├── GameScene.js           # Levelaufbau, HUD, Spielfluss und Übergänge
+        │   ├── PauseScene.js          # Pause, Ton-Schalter und Menürückkehr
+        │   ├── QuizScene.js           # Compiler-Rätsel und Semesterfortschritt
+        │   └── GameOverScene.js       # Game Over, Bachelorabschluss und Rangliste
+        ├── objects/
+        │   ├── Player.js              # Arcade-Sprite, Hitbox, Plattform-Mitnahme, Sprung und Power-ups
+        │   ├── Bug.js                 # Bewegliche Gegner
+        │   ├── Boss.js                # Bossbewegung, Treffer-Cooldown und Lebenspunkte
+        │   ├── MovingPlatform.js      # Bewegliche Plattformen und synchronisierte Bodies
+        │   ├── Coffee.js              # Einsammelbare Kaffeeobjekte
+        │   ├── PowerUp.js              # Schild, Turbo und zusätzliches Leben
+        │   └── Terminal.js             # Levelziel und Boss-Sperre
+        └── systems/
+            ├── InputSystem.js         # Tastatur- und Touch-Steuerung
+            ├── CollisionSystem.js    # Einweg-Plattformen, Kollisionen und Overlaps
+            ├── ScoreSystem.js        # Punkte, Leben, Highscore und Rangliste
+            ├── QuizSystem.js         # Antwortprüfung
+            ├── SoundSystem.js        # Synthetische Effekte und background.mp3
+            ├── AchievementSystem.js  # Lokal gespeicherte Erfolge
+            └── ParticleSystem.js     # Treffer-, Sammel- und Textpartikel
+
+Wichtige technische Entscheidungen
+----------------------------------
+
+1. Der Spieler ist ein regulärer Phaser-Arcade-Physics-Sprite. Der frühere
+   Physics-Container wurde entfernt, damit Position, sichtbare Figur und Body
+   dieselben Koordinaten verwenden.
+2. Die Spielfigur verwendet dieselbe generierte Silhouette wie die roten Bugs,
+   aber in Blau. Es werden keine externen Bilddateien benötigt.
+3. Die Spieler-Hitbox ist auf die sichtbare Figur zugeschnitten und leicht
+   inset gesetzt. Gegner, Kaffee, Power-ups, Boss und Terminal besitzen
+   ebenfalls explizit definierte Kollisionskörper.
+4. Plattformen sind Einweg-Plattformen: Der Spieler kann von unten hindurch
+   springen und zuverlässig auf der Oberseite landen. Bewegliche Plattformen
+   synchronisieren ihre Position mit dem Arcade-Body. Der Spieler übernimmt
+   deren Positionsdelta und löst die Verbindung beim Absprung.
+5. Das Sprungverhalten enthält einen kurzen Jump-Buffer und Coyote-Time. Ein
+   Sprung kurz vor dem Landen oder kurz nach dem Verlassen einer Kante wird
+   dadurch nicht unnötig verworfen.
+6. Die Semester 3 und 5 wurden geometrisch überarbeitet. Alle acht Level werden
+   automatisiert auf Plattformgrenzen und erreichbare Sprungpfade geprüft.
+7. Kurze Soundeffekte (Sprung, Sammeln, Power-up, Treffer, Boss und Erfolg)
+   werden direkt mit der Web Audio API erzeugt. Nur die Hintergrundmusik ist
+   eine externe Datei: public/assets/sounds/background.mp3. Sie wird geloopt;
+   fehlt sie, startet das Spiel trotzdem.
+8. Highscore-, Ranglisten- und Achievement-Speicherfehler verhindern nicht
+   mehr den Spielstart, etwa wenn localStorage nicht verfügbar ist.
+
+Starten und testen
+------------------
+
+Im Projektverzeichnis ausführen:
+
+    python -m http.server 8000 --directory public
+
+Danach http://localhost:8000 öffnen. Die Seite muss über einen lokalen Webserver
+und nicht direkt als file://-Datei gestartet werden.
+
+Automatisierte Prüfungen:
+
+    npm test
+    npm run check
+
+Beide Befehle führen die Tests aus. Sie prüfen Leveldaten, Sprungpfade,
+Plattformgrenzen, Einweg-Kollisionen, Plattform-Mitnahme, Sprungpuffer,
+Coyote-Time, Respawn, Importpfade und die JavaScript-Syntax aller Dateien.
+
+Hinweis zum Audio
+-----------------
+
+Im hochgeladenen Ausgangs-ZIP war keine background.mp3 enthalten. Die Anwendung
+wartet sie unter public/assets/sounds/background.mp3. Die Datei muss dort
+abgelegt werden; ohne sie bleiben die synthetischen Soundeffekte verfügbar und
+das Spiel läuft normal. Separate WAV-Dateien für Effekte werden nicht benötigt.

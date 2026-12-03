@@ -15,45 +15,49 @@ export class AchievementSystem {
 
     load() {
         try {
-            return JSON.parse(localStorage.getItem(GAME_SETTINGS.achievementsKey) || "[]");
+            const value = JSON.parse(localStorage.getItem(GAME_SETTINGS.achievementsKey) || "[]");
+            return Array.isArray(value)
+                ? value.filter((id) => ACHIEVEMENTS.some((achievement) => achievement.id === id))
+                : [];
         } catch {
             return [];
         }
     }
 
     save() {
-        localStorage.setItem(GAME_SETTINGS.achievementsKey, JSON.stringify(this.unlocked));
+        try {
+            localStorage.setItem(GAME_SETTINGS.achievementsKey, JSON.stringify(this.unlocked));
+        } catch {
+            // Achievements still work for the current session without storage.
+        }
     }
 
     unlock(id, scene = null) {
         if (this.unlocked.includes(id)) return false;
-        const ach = ACHIEVEMENTS.find(a => a.id === id);
-        if (!ach) return false;
+        const achievement = ACHIEVEMENTS.find((item) => item.id === id);
+        if (!achievement) return false;
 
         this.unlocked.push(id);
         this.save();
-
-        if (scene) {
-            this.showBanner(scene, ach);
-        }
+        if (scene) this.showBanner(scene, achievement);
         return true;
     }
 
-    showBanner(scene, ach) {
+    showBanner(scene, achievement) {
         const { width } = scene.scale;
         const container = scene.add.container(width / 2, -45).setDepth(200);
-
-        const bg = scene.add.rectangle(0, 0, 340, 44, 0x181825, 0.95)
+        const background = scene.add.rectangle(0, 0, 340, 44, 0x181825, 0.95)
             .setStrokeStyle(2, 0xf9e2af);
-        const label = scene.add.text(0, 0, `🏆 ${ach.title}: ${ach.desc}`, {
+        const label = scene.add.text(0, 0, `🏆 ${achievement.title}: ${achievement.desc}`, {
             fontFamily: "Courier New",
             fontSize: "12px",
             color: "#f9e2af",
-            fontStyle: "bold"
+            fontStyle: "bold",
+            wordWrap: { width: 320 },
+            align: "center"
         }).setOrigin(0.5);
 
-        container.add([bg, label]);
-
+        container.add([background, label]);
         scene.tweens.add({
             targets: container,
             y: 36,
@@ -65,9 +69,9 @@ export class AchievementSystem {
     }
 
     getAllWithStatus() {
-        return ACHIEVEMENTS.map(a => ({
-            ...a,
-            isUnlocked: this.unlocked.includes(a.id)
+        return ACHIEVEMENTS.map((achievement) => ({
+            ...achievement,
+            isUnlocked: this.unlocked.includes(achievement.id)
         }));
     }
 }

@@ -11,36 +11,40 @@ export class PauseScene extends Phaser.Scene {
         this.add.rectangle(width / 2, height / 2, 380, 250, 0x181825)
             .setStrokeStyle(2, 0x89b4fa);
 
-        this.add.text(width / 2, 145, "⏸️ SPIEL PAUSIERT", {
+        this.add.text(width / 2, 145, "SPIEL PAUSIERT", {
             fontFamily: "Courier New",
             fontSize: "24px",
             color: "#89b4fa",
             fontStyle: "bold"
         }).setOrigin(0.5);
 
-        const makeBtn = (y, text, callback) => {
-            const btn = this.add.text(width / 2, y, text, {
+        const makeButton = (y, label, callback) => {
+            const button = this.add.text(width / 2, y, label, {
                 fontFamily: "Courier New",
                 fontSize: "16px",
                 color: "#cdd6f4",
                 backgroundColor: "#313244",
                 padding: { x: 16, y: 8 }
             }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-            btn.on("pointerdown", callback);
-            return btn;
+            button.on("pointerdown", callback);
+            return button;
         };
 
-        makeBtn(205, "[ WEITERSPIELEN ]", () => {
+        makeButton(205, "[ WEITERSPIELEN ]", () => {
             this.scene.stop("PauseScene");
             this.scene.resume("GameScene");
         });
 
-        const muteBtn = makeBtn(255, soundSystem.muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]", () => {
-            soundSystem.muted = !soundSystem.muted;
-            muteBtn.setText(soundSystem.muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]");
-        });
+        const muteButton = makeButton(
+            255,
+            soundSystem.muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]",
+            () => {
+                const muted = soundSystem.toggleMuted();
+                muteButton.setText(muted ? "[ TON: AUS 🔇 ]" : "[ TON: AN 🔊 ]");
+            }
+        );
 
-        makeBtn(305, "[ ZUM HAUPTMENÜ ]", () => {
+        makeButton(305, "[ ZUM HAUPTMENÜ ]", () => {
             this.scene.stop("PauseScene");
             this.scene.stop("GameScene");
             this.scene.start("MainMenuScene");

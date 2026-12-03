@@ -1,5 +1,10 @@
 import { GAME_SETTINGS } from "../config/gameConfig.js";
 
+/**
+ * The player is a regular Arcade Physics sprite, not a physics-enabled
+ * Container. Containers have different bounds/origin semantics and were the
+ * source of the old hitbox and platform-contact problems.
+ */
 export class Player {
     constructor(scene, x, y, soundSystem) {
         this.scene = scene;
@@ -10,78 +15,102 @@ export class Player {
         this.hasShield = false;
         this.speedBoostActive = false;
         this.invulnerable = false;
-
-        // Phaser Container für den detailreichen Studenten
-        this.container = scene.add.container(x, y);
-        scene.physics.world.enable(this.container);
-        this.container.body.setSize(26, 34);
-        this.container.body.setOffset(-13, -17);
-        this.container.body.setCollideWorldBounds(false);
-        this.container.body.setGravityY(GAME_SETTINGS.gravity);
-
-        // Grafikkomponenten des Studenten
-        this.bodyRect = scene.add.rectangle(0, 4, 22, 22, 0x89b4fa); // Hoodie-Körper
-        this.head = scene.add.circle(0, -10, 8, 0xf5e0dc); // Kopf
-        this.hair = scene.add.rectangle(0, -15, 14, 5, 0xf9e2af); // Haare
-        this.glasses = scene.add.rectangle(0, -10, 10, 3, 0x11111b); // Nerd-Brille
-        this.laptop = scene.add.rectangle(6, 8, 10, 5, 0xa6e3a1); // Laptop in der Hand
-
-        this.container.add([this.bodyRect, this.head, this.hair, this.glasses, this.laptop]);
-
-        // Visueller Schild-Ring
-        this.shieldGraphic = scene.add.circle(x, y, 22).setStrokeStyle(2, 0x94e2d5).setVisible(false);
-
-        // Referenz auf aktuelle bewegliche Plattform für Mitnahme
         this.currentPlatform = null;
-        this.lastPlatformX = 0;
-        this.lastPlatformY = 0;
+        this.lastPlatformX = x;
+        this.lastPlatformY = y;
+        this.jumpBufferRemaining = 0;
+        this.coyoteRemaining = 0;
+
+        this.gameObject = scene.physics.add.sprite(x, y, "player");
+        this.gameObject.setDepth(10);
+        this.gameObject.setCollideWorldBounds(false);
+
+        // The texture is 26x22. A slightly inset body avoids collisions on
+        // transparent/rounded corners while staying close to the visible art.
+        this.gameObject.body.setSize(22, 18);
+        this.gameObject.body.setOffset(2, 2);
+        this.gameObject.body.setGravityY(GAME_SETTINGS.gravity);
+        this.gameObject.body.setBounce(0);
+        this.gameObject.body.setMaxVelocity(420, 900);
+
+        this.shieldGraphic = scene.add.circle(x, y, 22)
+            .setStrokeStyle(2, 0x94e2d5)
+            .setDepth(9)
+            .setVisible(false);
     }
 
+    /** Keep the existing public API used by scenes and collision systems. */
     get sprite() {
-        return this.container;
+        return this.gameObject;
     }
 
-    onMovingPlatform(mpSprite) {
-        this.currentPlatform = mpSprite;
-        this.lastPlatformX = mpSprite.x;
-        this.lastPlatformY = mpSprite.y;
+    onMovingPlatform(platformSprite) {
+        if (!platformSprite?.active) return;
+
+        this.currentPlatform = platformSprite;
+        this.lastPlatformX = platformSprite.x;
+        this.lastPlatformY = platformSprite.y;
     }
 
-    update(inputSystem) {
-        const currentSpeed = this.speedBoostActive ? GAME_SETTINGS.boostedSpeed : GAME_SETTINGS.playerSpeed;
-        let vx = 0;
+    update(inputSystem, delta = 16.667) {
+        const body = this.gameObject.body;
+        const grounded = body.blocked.down || body.touching.down;
+        const frameDelta = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 100) : 16.667;
+        const jumpPressed = inputSystem.isJumpJustPressed();
 
-        if (inputSystem.isLeftDown()) {
-            vx = -currentSpeed;
-            this.container.setScale(-1, 1);
-        } else if (inputSystem.isRightDown()) {
-            vx = currentSpeed;
-            this.container.setScale(1, 1);
-        }
+        // Buffer a jump briefly before landing and allow a short coyote window
+        // after leaving an edge. This makes narrow platform transitions fairer.
+        this.jumpBufferRemaining = jumpPressed
+            ? GAME_SETTINGS.jumpBufferMs
+            : Math.max(0, this.jumpBufferRemaining - frameDelta);
+        this.coyoteRemaining = grounded
+            ? GAME_SETTINGS.coyoteTimeMs
+            : Math.max(0, this.coyoteRemaining - frameDelta);
 
-        // Plattform-Mitnahme anwenden, wenn der Spieler auf einer beweglichen Plattform steht
-        if (this.container.body.touching.down && this.currentPlatform && this.currentPlatform.active) {
+        // Moving platforms are advanced immediately before this method. Carry
+        // the player by exactly their displacement from the previous frame.
+        // The contact callback refreshes the anchor after the physics step.
+        if (
+            this.currentPlatform?.active &&
+            grounded &&
+            !jumpPressed
+        ) {
             const dx = this.currentPlatform.x - this.lastPlatformX;
             const dy = this.currentPlatform.y - this.lastPlatformY;
-            this.container.x += dx;
-            this.container.y += dy;
-        }
-
-        if (this.currentPlatform) {
+            if (Number.isFinite(dx) && Number.isFinite(dy)) {
+                this.gameObject.setPosition(this.gameObject.x + dx, this.gameObject.y + dy);
+            }
             this.lastPlatformX = this.currentPlatform.x;
             this.lastPlatformY = this.currentPlatform.y;
-        }
-        this.currentPlatform = null;
-
-        // WICHTIG: Bei Phaser-Containern muss setVelocityX / setVelocityY auf container.body aufgerufen werden!
-        this.container.body.setVelocityX(vx);
-
-        if (inputSystem.isJumpJustPressed() && this.container.body.touching.down) {
-            this.container.body.setVelocityY(GAME_SETTINGS.jumpVelocity);
-            if (this.soundSystem) this.soundSystem.playJump();
+        } else if (!grounded || jumpPressed || !this.currentPlatform?.active) {
+            this.currentPlatform = null;
         }
 
-        this.shieldGraphic.setPosition(this.container.x, this.container.y);
+        const speed = this.speedBoostActive
+            ? GAME_SETTINGS.boostedSpeed
+            : GAME_SETTINGS.playerSpeed;
+
+        let velocityX = 0;
+        if (inputSystem.isLeftDown()) {
+            velocityX = -speed;
+            this.gameObject.setFlipX(true);
+        } else if (inputSystem.isRightDown()) {
+            velocityX = speed;
+            this.gameObject.setFlipX(false);
+        }
+
+        body.setVelocityX(velocityX);
+
+        const canJump = grounded || this.coyoteRemaining > 0;
+        if (this.jumpBufferRemaining > 0 && canJump) {
+            this.currentPlatform = null;
+            this.jumpBufferRemaining = 0;
+            this.coyoteRemaining = 0;
+            body.setVelocityY(GAME_SETTINGS.jumpVelocity);
+            this.soundSystem?.playJump();
+        }
+
+        this.shieldGraphic.setPosition(this.gameObject.x, this.gameObject.y);
         this.shieldGraphic.setVisible(this.hasShield);
     }
 
@@ -91,28 +120,32 @@ export class Player {
 
     activateSpeedBoost(durationMs = 6000) {
         this.speedBoostActive = true;
-        this.bodyRect.setFillStyle(0xf9e2af);
         this.scene.time.delayedCall(durationMs, () => {
             this.speedBoostActive = false;
-            if (this.bodyRect && this.bodyRect.active) {
-                this.bodyRect.setFillStyle(0x89b4fa);
-            }
         });
     }
 
     triggerBriefInvulnerability(durationMs = 1200) {
         this.invulnerable = true;
-        this.container.setAlpha(0.5);
+        this.gameObject.setAlpha(0.5);
+
         this.scene.time.delayedCall(durationMs, () => {
             this.invulnerable = false;
-            if (this.container.active) this.container.setAlpha(1);
+            if (this.gameObject.active) this.gameObject.setAlpha(1);
         });
     }
 
     respawn() {
-        this.container.setPosition(this.spawnX, this.spawnY);
-        this.container.body.setVelocity(0, 0);
+        this.gameObject.body.reset(this.spawnX, this.spawnY);
+        this.gameObject.body.setVelocity(0, 0);
+        this.gameObject.setAlpha(1);
         this.currentPlatform = null;
+        this.lastPlatformX = this.spawnX;
+        this.lastPlatformY = this.spawnY;
+        this.jumpBufferRemaining = 0;
+        this.coyoteRemaining = 0;
+        this.hasShield = false;
+        this.shieldGraphic.setVisible(false);
         this.triggerBriefInvulnerability(1000);
     }
 }

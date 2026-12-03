@@ -11,8 +11,8 @@ export const LEVELS = [
             { x: 580, y: 235, minX: 480, maxX: 720, speed: 50, label: "SyntaxWarn" }
         ],
         coffees: [
-            { x: 220, y: 300 },
-            { x: 600, y: 220 }
+            { x: 220, y: 315 },
+            { x: 600, y: 235 }
         ],
         powerUps: [
             { x: 400, y: 400, type: "shield", label: "Start-Schild" }
@@ -53,11 +53,11 @@ export const LEVELS = [
             { x: 200, y: 405, minX: 100, maxX: 350, speed: 65, label: "NullPtr" }
         ],
         coffees: [
-            { x: 180, y: 300 },
-            { x: 520, y: 220 }
+            { x: 180, y: 315 },
+            { x: 520, y: 235 }
         ],
         powerUps: [
-            { x: 360, y: 260, type: "speed", label: "Espresso" }
+            { x: 360, y: 275, type: "speed", label: "Espresso" }
         ],
         goal: { x: 700, y: 230 },
         quizPool: [
@@ -86,22 +86,20 @@ export const LEVELS = [
         platforms: [
             { x: 130, y: 435, w: 260, h: 30, label: "// Big-O Notation" },
             { x: 670, y: 435, w: 260, h: 30, label: "O(n log n)" },
-            { x: 400, y: 330, w: 180, h: 20, label: "BinaryTree.insert();" },
-            { x: 400, y: 220, w: 200, h: 20, label: "return sortedArray;" }
+            { x: 450, y: 330, w: 200, h: 20, label: "BinaryTree.insert();" },
+            { x: 450, y: 220, w: 200, h: 20, label: "return sortedArray;" }
         ],
-        movingPlatforms: [
-            { x: 230, y: 380, w: 110, h: 18, minX: 150, maxX: 320, speed: 75, axis: "x", label: "QuickSort<->" }
-        ],
+        movingPlatforms: [],
         bugs: [
-            { x: 400, y: 295, minX: 310, maxX: 490, speed: 70, label: "O(n!)" }
+            { x: 400, y: 305, minX: 320, maxX: 480, speed: 70, label: "O(n!)" }
         ],
         coffees: [
             { x: 130, y: 395 },
-            { x: 400, y: 180 },
+            { x: 400, y: 195 },
             { x: 670, y: 395 }
         ],
         powerUps: [
-            { x: 400, y: 390, type: "life", label: "+1 ECTS" }
+            { x: 400, y: 300, type: "life", label: "+1 ECTS" }
         ],
         goal: { x: 740, y: 395 },
         quizPool: [
@@ -139,16 +137,16 @@ export const LEVELS = [
             { x: 220, y: 405, minX: 130, maxX: 310, speed: 80, label: "SQL_Inject" }
         ],
         coffees: [
-            { x: 220, y: 300 },
-            { x: 580, y: 210 }
+            { x: 220, y: 315 },
+            { x: 580, y: 225 }
         ],
         powerUps: [
-            { x: 580, y: 290, type: "shield", label: "Transaktions-Schild" }
+            { x: 400, y: 270, type: "shield", label: "Transaktions-Schild" }
         ],
         goal: { x: 720, y: 395 },
         quizPool: [
             {
-                code: "SELECT name FROM studenten WHERE note < 4.0;",
+                code: "SELECT name FROM studenten WHERE note <= 4.0;",
                 question: "Was bewirkt dieser SQL-Befehl?",
                 options: [
                     { text: "Er selektiert alle Namen von Studierenden, die bestanden haben", correct: true },
@@ -170,24 +168,24 @@ export const LEVELS = [
     {
         name: "Semester 5: Rechnernetze & Betriebssysteme",
         platforms: [
-            { x: 120, y: 435, w: 220, h: 30, label: "127.0.0.1:8080" },
+            { x: 120, y: 435, w: 240, h: 30, label: "127.0.0.1:8080" },
             { x: 680, y: 435, w: 240, h: 30, label: "SYN -> SYN-ACK -> ACK" },
-            { x: 400, y: 310, w: 180, h: 20, label: "pthread_mutex_lock();" },
-            { x: 400, y: 190, w: 180, h: 20, label: "HTTP 200 OK" }
+            { x: 430, y: 330, w: 200, h: 20, label: "pthread_mutex_lock();" },
+            { x: 430, y: 225, w: 200, h: 20, label: "HTTP 200 OK" }
         ],
         movingPlatforms: [
-            { x: 400, y: 250, w: 120, h: 18, minY: 190, maxY: 330, speed: 65, axis: "y", label: "Scheduler^v" }
+            { x: 540, y: 280, w: 110, h: 18, minY: 270, maxY: 360, speed: 55, axis: "y", label: "Scheduler^v" }
         ],
         bugs: [
-            { x: 400, y: 280, minX: 320, maxX: 480, speed: 85, label: "RaceCond" }
+            { x: 400, y: 305, minX: 325, maxX: 475, speed: 85, label: "RaceCond" }
         ],
         coffees: [
             { x: 120, y: 395 },
-            { x: 400, y: 150 },
+            { x: 400, y: 195 },
             { x: 680, y: 395 }
         ],
         powerUps: [
-            { x: 400, y: 350, type: "speed", label: "Turbo-Paket" }
+            { x: 400, y: 300, type: "speed", label: "Turbo-Paket" }
         ],
         goal: { x: 720, y: 395 },
         quizPool: [
@@ -225,11 +223,11 @@ export const LEVELS = [
             { x: 580, y: 225, minX: 480, maxX: 700, speed: 90, label: "CORS_Err" }
         ],
         coffees: [
-            { x: 220, y: 300 },
-            { x: 580, y: 210 }
+            { x: 220, y: 315 },
+            { x: 580, y: 225 }
         ],
         powerUps: [
-            { x: 400, y: 260, type: "shield", label: "Clean-Code-Schild" }
+            { x: 400, y: 275, type: "shield", label: "Clean-Code-Schild" }
         ],
         goal: { x: 720, y: 210 },
         quizPool: [
@@ -258,7 +256,7 @@ export const LEVELS = [
         platforms: [
             { x: 140, y: 435, w: 220, h: 30, label: "git checkout -b feature" },
             { x: 660, y: 435, w: 220, h: 30, label: "git merge main" },
-            { x: 400, y: 320, w: 180, h: 20, label: "git push origin feature" }
+            { x: 430, y: 320, w: 180, h: 20, label: "git push origin feature" }
         ],
         movingPlatforms: [
             { x: 400, y: 370, w: 120, h: 18, minX: 260, maxX: 540, speed: 85, axis: "x", label: "MergeConflict<->" }
@@ -268,7 +266,7 @@ export const LEVELS = [
         ],
         coffees: [
             { x: 140, y: 395 },
-            { x: 400, y: 280 },
+            { x: 400, y: 295 },
             { x: 660, y: 395 }
         ],
         powerUps: [
@@ -309,8 +307,8 @@ export const LEVELS = [
             { x: 640, y: 295, minX: 580, maxX: 700, speed: 85, label: "LaTeX_Err" }
         ],
         coffees: [
-            { x: 160, y: 280 },
-            { x: 640, y: 280 },
+            { x: 160, y: 295 },
+            { x: 640, y: 295 },
             { x: 400, y: 400 }
         ],
         powerUps: [
@@ -318,7 +316,7 @@ export const LEVELS = [
         ],
         boss: {
             x: 400,
-            y: 385,
+            y: 396,
             minX: 200,
             maxX: 600,
             speed: 110,

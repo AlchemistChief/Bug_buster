@@ -1,10 +1,40 @@
-# Bug Buster: DHBW Edition (v7)
+# Bug Buster: DHBW Edition
 
-Ein modularer 2D-Platformer mit Phaser 3 und DHBW-/Informatik-Bezug.
+A modular 2D platformer built with Phaser 3. The game has eight semester levels, keyboard/touch controls, moving platforms, collectibles, power-ups, quizzes, a final boss, achievements, and a local leaderboard.
 
-## Behobener Bug & Features in v7:
-- **Container-Physics Fix:** `this.container.body.setVelocityX` / `setVelocityY` / `setVelocity` statt direktem Aufruf auf dem Phaser-Container (`Uncaught TypeError` behoben).
-- **Plattform-Mitnahme (Platform Conveyor Physics):** Der Spieler bewegt sich auf beweglichen Plattformen reibungslos mit.
-- **Detailreicher Spieler-Avatar:** DHBW-Student mit Hoodie, Brille und Laptop.
-- **8 Semester-Level:** Sanfter Einstieg in den ersten Semestern bis zum finalen Bossfight.
-- **8-Bit Hintergrundmusik:** Integrierte Web Audio API Melodie & Soundeffekte.
+## Run the game
+
+The project uses native JavaScript modules and loads Phaser 3.80.1 from jsDelivr. Start a local static web server from the project root:
+
+```bash
+python -m http.server 8000 --directory public
+```
+
+Then open `http://localhost:8000` in a browser. Do not open `public/index.html` directly as a `file://` URL: browsers restrict ES-module loading from local files.
+
+## Controls
+
+- Move: `A` / `D` or `←` / `→`
+- Jump: `W`, `↑`, or `Space`
+- Pause: `Esc` or `P`
+- Touch controls appear on touch-enabled devices.
+
+## Audio
+
+Short sound effects are synthesized with the Web Audio API; no effect WAV files are needed. Add the background music as:
+
+```text
+public/assets/sounds/background.mp3
+```
+
+The music loops during gameplay. The uploaded project did not include `background.mp3`, so the game handles the missing file without blocking startup.
+
+## Validation
+
+No build step or npm dependencies are required. Run the included data/physics checks with:
+
+```bash
+npm test
+```
+
+The tests validate all eight level definitions, platform bounds and travel ranges, quiz correctness flags, jump-route reachability, one-way platform filtering, moving-platform carry and endpoint behavior, player hitbox setup, jump buffering, coyote time, respawn reset behavior, import paths, and JavaScript syntax.

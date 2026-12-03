@@ -1,195 +1,110 @@
 BUG BUSTER: DHBW EDITION
 =========================
 
-Projektstruktur
----------------
+Projektstruktur (bereinigte und korrigierte Version)
+---------------------------------------------------
 
 Bug_buster/
-├── index.html
-├── structure.txt
-├── todo.txt
-├── phaser.txt
-├── example.txt
-├── public/
-│   ├── index.html
-│   ├── index.js
-│   ├── assets/
-│   │   ├── images/
-│   │   │   ├── bug.png
-│   │   │   ├── coffee.png
-│   │   │   ├── player.png
-│   │   │   ├── platform.png
-│   │   │   └── terminal.png
-│   │   ├── audio/
-│   │   │   ├── collect.wav
-│   │   │   ├── error.wav
-│   │   │   ├── jump.wav
-│   │   │   └── success.wav
-│   │   └── fonts/
-│   ├── css/
-│   │   ├── base.css
-│   │   └── layout.css
-│   └── scripts/
-│       ├── main.js
-│       ├── config/
-│       │   └── gameConfig.js
-│       ├── data/
-│       │   └── levels.js
-│       ├── scenes/
-│       │   ├── BootScene.js
-│       │   ├── MainMenuScene.js
-│       │   ├── GameScene.js
-│       │   ├── QuizScene.js
-│       │   └── GameOverScene.js
-│       ├── objects/
-│       │   ├── Player.js
-│       │   ├── Bug.js
-│       │   ├── Coffee.js
-│       │   └── Terminal.js
-│       └── systems/
-│           ├── InputSystem.js
-│           ├── ScoreSystem.js
-│           ├── CollisionSystem.js
-│           └── QuizSystem.js
-└── README.md
+├── index.html                         # Weiterleitung auf public/index.html
+├── package.json                       # Testskripte, keine Laufzeit-Abhängigkeiten
+├── README.md                          # Start, Steuerung, Audio und Tests
+├── structure.txt                      # Diese aktualisierte Strukturübersicht
+├── tests/
+│   ├── collisionSystem.test.js        # Einweg-Plattformkollisionen
+│   ├── javascriptSyntax.test.js       # Syntaxprüfung aller JS-Dateien
+│   ├── levelValidation.test.js        # Leveldaten, Sprungpfade und Plattformgrenzen
+│   ├── modulePaths.test.js            # Prüfung aller lokalen Importpfade
+│   ├── movingPlatform.test.js         # Plattformbewegung, Grenzen und Aufräumen
+│   └── playerPhysics.test.js          # Hitbox, Plattform-Mitnahme, Sprung und Respawn
+└── public/
+    ├── index.html                     # Phaser-Einstiegspunkt
+    ├── css/
+    │   ├── base.css                   # Reset, Basisfarben, Touch-Verhalten
+    │   └── layout.css                 # Responsiver Canvas und Game-Container
+    ├── assets/
+    │   └── sounds/
+    │       └── README.txt             # Speicherort und Hinweise zu background.mp3
+    └── scripts/
+        ├── main.js                    # Phaser-Setup und Szenenregistrierung
+        ├── config/
+        │   └── gameConfig.js          # Auflösung, Physik, Sprung-Timing und Speicher-Keys
+        ├── data/
+        │   └── levels.js              # Acht Semester-Level und Quizfragen
+        ├── scenes/
+        │   ├── BootScene.js           # Generiert Player-, Bug-, Boss- und Objekttexturen
+        │   ├── MainMenuScene.js       # Hauptmenü, Highscores und Ton-Schalter
+        │   ├── TutorialScene.js       # Steuerung und Erfolge
+        │   ├── GameScene.js           # Levelaufbau, HUD, Spielfluss und Übergänge
+        │   ├── PauseScene.js          # Pause, Ton-Schalter und Menürückkehr
+        │   ├── QuizScene.js           # Compiler-Rätsel und Semesterfortschritt
+        │   └── GameOverScene.js       # Game Over, Bachelorabschluss und Rangliste
+        ├── objects/
+        │   ├── Player.js              # Arcade-Sprite, Hitbox, Plattform-Mitnahme, Sprung und Power-ups
+        │   ├── Bug.js                 # Bewegliche Gegner
+        │   ├── Boss.js                # Bossbewegung, Treffer-Cooldown und Lebenspunkte
+        │   ├── MovingPlatform.js      # Bewegliche Plattformen und synchronisierte Bodies
+        │   ├── Coffee.js              # Einsammelbare Kaffeeobjekte
+        │   ├── PowerUp.js              # Schild, Turbo und zusätzliches Leben
+        │   └── Terminal.js             # Levelziel und Boss-Sperre
+        └── systems/
+            ├── InputSystem.js         # Tastatur- und Touch-Steuerung
+            ├── CollisionSystem.js    # Einweg-Plattformen, Kollisionen und Overlaps
+            ├── ScoreSystem.js        # Punkte, Leben, Highscore und Rangliste
+            ├── QuizSystem.js         # Antwortprüfung
+            ├── SoundSystem.js        # Synthetische Effekte und background.mp3
+            ├── AchievementSystem.js  # Lokal gespeicherte Erfolge
+            └── ParticleSystem.js     # Treffer-, Sammel- und Textpartikel
 
-Modulübersicht
---------------
+Wichtige technische Entscheidungen
+----------------------------------
 
-public/index.html
-- Lädt das Phaser-3-CDN-Skript, CSS-Dateien und scripts/main.js.
-- Enthält nur das Grundgerüst und das Game-Container-Element.
+1. Der Spieler ist ein regulärer Phaser-Arcade-Physics-Sprite. Der frühere
+   Physics-Container wurde entfernt, damit Position, sichtbare Figur und Body
+   dieselben Koordinaten verwenden.
+2. Die Spielfigur verwendet dieselbe generierte Silhouette wie die roten Bugs,
+   aber in Blau. Es werden keine externen Bilddateien benötigt.
+3. Die Spieler-Hitbox ist auf die sichtbare Figur zugeschnitten und leicht
+   inset gesetzt. Gegner, Kaffee, Power-ups, Boss und Terminal besitzen
+   ebenfalls explizit definierte Kollisionskörper.
+4. Plattformen sind Einweg-Plattformen: Der Spieler kann von unten hindurch
+   springen und zuverlässig auf der Oberseite landen. Bewegliche Plattformen
+   synchronisieren ihre Position mit dem Arcade-Body. Der Spieler übernimmt
+   deren Positionsdelta und löst die Verbindung beim Absprung.
+5. Das Sprungverhalten enthält einen kurzen Jump-Buffer und Coyote-Time. Ein
+   Sprung kurz vor dem Landen oder kurz nach dem Verlassen einer Kante wird
+   dadurch nicht unnötig verworfen.
+6. Die Semester 3 und 5 wurden geometrisch überarbeitet. Alle acht Level werden
+   automatisiert auf Plattformgrenzen und erreichbare Sprungpfade geprüft.
+7. Kurze Soundeffekte (Sprung, Sammeln, Power-up, Treffer, Boss und Erfolg)
+   werden direkt mit der Web Audio API erzeugt. Nur die Hintergrundmusik ist
+   eine externe Datei: public/assets/sounds/background.mp3. Sie wird geloopt;
+   fehlt sie, startet das Spiel trotzdem.
+8. Highscore-, Ranglisten- und Achievement-Speicherfehler verhindern nicht
+   mehr den Spielstart, etwa wenn localStorage nicht verfügbar ist.
 
-public/index.js
-- Optionaler schlanker Einstiegspunkt für die Browser-Datei.
-
-public/css/base.css
-- Grundfarben, Schriftarten, Reset-Regeln und allgemeine HTML/CSS-Stile.
-
-public/css/layout.css
-- Responsive Darstellung des Canvas, HUD, Startbildschirms und der Quiz-Oberfläche.
-
-public/scripts/main.js
-- Erstellt die Phaser-Konfiguration.
-- Registriert alle Szenen.
-- Startet die BootScene.
-- Verwaltet Scale.FIT für responsive Auflösung.
-
-public/scripts/config/gameConfig.js
-- Canvasgröße, Phaser-Konfiguration und globale Spielwerte.
-- Enthält Geschwindigkeit, Schwerkraft, Startleben und Punktwerte.
-
-public/scripts/data/levels.js
-- Daten für alle Semester-Level.
-- Plattformen, Gegner, Kaffeesammlungen, Ziele und Compiler-Rätsel.
-- Trennt Levelinhalt vollständig von der Spiellogik.
-
-public/scripts/scenes/BootScene.js
-- Lädt Assets und erzeugt Platzhaltergrafiken.
-- Übergibt die Steuerung an die MainMenuScene.
-
-public/scripts/scenes/MainMenuScene.js
-- Zeigt Titel, Erklärung und Starttaste.
-- Verwaltet Tastatur- und Touch-Eingabe zum Spielstart.
-
-public/scripts/scenes/GameScene.js
-- Hauptlogik des Levels.
-- Erstellt Plattformen, Spieler, Bugs, Kaffee und Ziel-Terminal.
-- Verarbeitet Levelwechsel und HUD-Informationen.
-- Öffnet bei Erreichen des Ziels die QuizScene.
-
-public/scripts/scenes/QuizScene.js
-- Zeigt den fehlerhaften Code und die Antwortmöglichkeiten.
-- Prüft Antworten über das QuizSystem.
-- Bei richtiger Antwort: Punktbonus und nächstes Level.
-- Bei falscher Antwort: Hinweis oder erneuter Versuch.
-
-public/scripts/scenes/GameOverScene.js
-- Zeigt Game Over oder Bachelorabschluss.
-- Zeigt Highscore und gespeicherten lokalen Highscore.
-- Ermöglicht Neustart und Rückkehr zum Hauptmenü.
-
-public/scripts/objects/Player.js
-- Klasse für Bewegung, Sprung und Spielfigur.
-- Verarbeitet Tastatur-/Touch-Eingaben und Leben.
-
-public/scripts/objects/Bug.js
-- Klasse für bewegliche Gegner wie NullPtr, 404 und MergeErr.
-- Enthält Bewegungsgrenzen und Kollisionsdaten.
-
-public/scripts/objects/Coffee.js
-- Klasse für einsammelbare Kaffee-Items.
-- Verwaltet Sammlung, Punktebonus und optische Reaktion.
-
-public/scripts/objects/Terminal.js
-- Klasse für das Ziel am Levelende.
-- Erkennt das Erreichen der Firewall und startet das Compiler-Rätsel.
-
-public/scripts/systems/InputSystem.js
-- Bündelt WASD, Pfeiltasten, Leertaste und Touch-Buttons.
-- Wird von Player und Menu-/Quiz-Szenen verwendet.
-
-public/scripts/systems/ScoreSystem.js
-- Verwaltet Punkte, Leben, aktuelles Level und Highscore.
-- Speichert den Highscore in localStorage.
-
-public/scripts/systems/CollisionSystem.js
-- Bündelt Kollisionen mit Plattformen, Bugs, Kaffee und Ziel.
-- Trennt Kollisionsprüfung von Szenenlogik.
-
-public/scripts/systems/QuizSystem.js
-- Prüft Rätselantworten und erzeugt Feedback.
-- Enthält optional einen zweiten Lösungsversuch ohne Neustart des Levels.
-
-Empfohlener Level-Datentyp
---------------------------
-
-{
-  name: "Semester 1",
-  platforms: [],
-  bugs: [],
-  coffees: [],
-  goal: {},
-  quiz: {
-    code: "...",
-    question: "...",
-    options: [{ text: "...", correct: true }]
-  }
-}
-
-Wichtig:
-Alle wiederverwendbaren Spiellogikanteile werden in Klassen oder Systeme ausgelagert. Szenen enthalten hauptsächlich Initialisierung und Abläufe. Leveldaten liegen getrennt in levels.js.
-
-Spielablauf
------------
-
-1. BootScene lädt Assets und erzeugt nötige Grafiken.
-2. MainMenuScene zeigt Titel und Startoption.
-3. GameScene startet das ausgewählte Semester-Level.
-4. Der Spieler sammelt Kaffee, vermeidet Bugs und erreicht das Terminal.
-5. QuizScene zeigt den Compiler-Error.
-6. Bei richtiger Lösung folgt das nächste Level.
-7. Nach allen Leveln oder bei verlorenen Leben erscheint GameOverScene.
-
-Technische Vorgaben
+Starten und testen
 ------------------
 
-- Phaser 3 über CDN einbinden.
-- Saubere Szenenstruktur: BootScene, MainMenuScene, GameScene, QuizScene, GameOverScene.
-- Responsive Canvas mit Phaser.Scale.FIT.
-- Steuerung: Pfeiltasten oder WASD, Springen mit W oder Leertaste.
-- DHBW- und Informatik-Bezug in Levels, Gegnernamen und Rätseln.
-- Optional externe Assets vermeiden; Phaser-Graphics oder einfache Shapes verwenden.
-- Punkte, Leben und Highscore anzeigen.
-- Highscore mit localStorage speichern.
-- Code lesbar kommentieren und in kleine Module aufteilen.
+Im Projektverzeichnis ausführen:
 
-Erweiterbare Module
--------------------
+    python -m http.server 8000 --directory public
 
-- Neue Szenen: TutorialScene, PauseScene
-- Neue Objekte: Boss, MovingPlatform, PowerUp
-- Neue Systeme: AchievementSystem, SoundSystem, ParticleSystem
-- Mehr Leveldaten in scripts/data/levels.js
-- Touch-Steuerung für mobile Geräte
-- Leaderboard oder lokaler Multiplayer
+Danach http://localhost:8000 öffnen. Die Seite muss über einen lokalen Webserver
+und nicht direkt als file://-Datei gestartet werden.
+
+Automatisierte Prüfungen:
+
+    npm test
+    npm run check
+
+Beide Befehle führen die Tests aus. Sie prüfen Leveldaten, Sprungpfade,
+Plattformgrenzen, Einweg-Kollisionen, Plattform-Mitnahme, Sprungpuffer,
+Coyote-Time, Respawn, Importpfade und die JavaScript-Syntax aller Dateien.
+
+Hinweis zum Audio
+-----------------
+
+Im hochgeladenen Ausgangs-ZIP war keine background.mp3 enthalten. Die Anwendung
+wartet sie unter public/assets/sounds/background.mp3. Die Datei muss dort
+abgelegt werden; ohne sie bleiben die synthetischen Soundeffekte verfügbar und
+das Spiel läuft normal. Separate WAV-Dateien für Effekte werden nicht benötigt.

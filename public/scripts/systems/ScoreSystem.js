@@ -12,7 +12,9 @@ export class ScoreSystem {
     }
 
     addScore(points) {
-        this.score += points;
+        const safePoints = Number(points);
+        if (!Number.isFinite(safePoints)) return;
+        this.score = Math.max(0, this.score + safePoints);
         this.saveHighScore();
     }
 
@@ -22,7 +24,7 @@ export class ScoreSystem {
     }
 
     addLife() {
-        this.lives += 1;
+        this.lives = Math.min(9, this.lives + 1);
     }
 
     restoreFullLives() {
@@ -30,18 +32,29 @@ export class ScoreSystem {
     }
 
     getHighScore() {
-        return parseInt(localStorage.getItem(GAME_SETTINGS.highScoreKey) || "0", 10);
+        try {
+            const score = Number.parseInt(localStorage.getItem(GAME_SETTINGS.highScoreKey) || "0", 10);
+            return Number.isFinite(score) ? Math.max(0, score) : 0;
+        } catch {
+            return 0;
+        }
     }
 
     saveHighScore() {
-        if (this.score > this.getHighScore()) {
-            localStorage.setItem(GAME_SETTINGS.highScoreKey, this.score.toString());
+        if (this.score <= this.getHighScore()) return;
+        try {
+            localStorage.setItem(GAME_SETTINGS.highScoreKey, String(this.score));
+        } catch {
+            // The game remains playable when browser storage is disabled.
         }
     }
 
     getLeaderboard() {
         try {
-            return JSON.parse(localStorage.getItem(GAME_SETTINGS.leaderboardKey) || "[]");
+            const parsed = JSON.parse(localStorage.getItem(GAME_SETTINGS.leaderboardKey) || "[]");
+            return Array.isArray(parsed)
+                ? parsed.filter((entry) => entry && Number.isFinite(Number(entry.score)))
+                : [];
         } catch {
             return [];
         }
@@ -49,11 +62,19 @@ export class ScoreSystem {
 
     recordRunToLeaderboard(tag = "DHBW-Dev") {
         const board = this.getLeaderboard();
-        const dateStr = new Date().toLocaleDateString("de-DE");
-        board.push({ tag, score: this.score, date: dateStr });
-        board.sort((a, b) => b.score - a.score);
+        board.push({
+            tag: String(tag).slice(0, 18),
+            score: this.score,
+            date: new Date().toLocaleDateString("de-DE")
+        });
+        board.sort((a, b) => Number(b.score) - Number(a.score));
         const top5 = board.slice(0, 5);
-        localStorage.setItem(GAME_SETTINGS.leaderboardKey, JSON.stringify(top5));
+
+        try {
+            localStorage.setItem(GAME_SETTINGS.leaderboardKey, JSON.stringify(top5));
+        } catch {
+            // Ignore storage quota/privacy errors; return the in-memory result.
+        }
         return top5;
     }
 }

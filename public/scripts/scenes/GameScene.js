@@ -22,68 +22,85 @@ export class GameScene extends Phaser.Scene {
         this.soundSystem.startBackgroundMusic();
         this.achievementSystem = this.registry.get("achievementSystem");
         this.particleSystem = new ParticleSystem(this);
-
         this.inputSystem = new InputSystem(this);
         this.inputSystem.setupTouchControls();
         this.collisionSystem = new CollisionSystem(this);
         this.quizTriggered = false;
+        this.terminalHintAt = -Infinity;
 
         const levelData = LEVELS[this.scoreSystem.levelIndex];
+        if (!levelData) {
+            this.scene.start("GameOverScene", { won: true });
+            return;
+        }
 
         if (this.scoreSystem.levelIndex === 3) {
             this.achievementSystem.unlock("semester_4", this);
         }
 
-        for (let i = 0; i < 14; i++) {
-            this.add.text(15, i * 32 + 10, "01000100 01001000 01000010 01010111 // KERNEL_ACTIVE", {
+        // Subtle code texture behind the actual level objects.
+        for (let row = 0; row < 14; row++) {
+            this.add.text(15, row * 32 + 10, "01000100 01001000 01000010 01010111 // KERNEL_ACTIVE", {
                 fontFamily: "Courier New",
                 fontSize: "13px",
                 color: "#89b4fa"
-            }).setAlpha(0.06);
+            }).setAlpha(0.055).setDepth(-10);
         }
 
         const platforms = this.physics.add.staticGroup();
-        levelData.platforms.forEach(p => {
-            const plat = platforms.create(p.x, p.y, "platform");
-            plat.setDisplaySize(p.w, p.h);
-            plat.refreshBody();
+        levelData.platforms.forEach((platformData) => {
+            const platform = platforms.create(platformData.x, platformData.y, "platform");
+            platform.setDisplaySize(platformData.w, platformData.h);
+            platform.refreshBody();
 
-            this.add.text(p.x - p.w / 2 + 8, p.y - 7, p.label, {
-                fontFamily: "Courier New",
-                fontSize: "11px",
-                color: "#a6e3a1"
-            });
+            this.add.text(
+                platformData.x - platformData.w / 2 + 8,
+                platformData.y - platformData.h / 2 - 13,
+                platformData.label || "",
+                {
+                    fontFamily: "Courier New",
+                    fontSize: "10px",
+                    color: "#a6e3a1",
+                    backgroundColor: "#181825",
+                    padding: { x: 2, y: 1 }
+                }
+            ).setDepth(2);
         });
 
-        const movingPlatformsGroup = this.physics.add.group();
+        const movingPlatformsGroup = this.physics.add.group({
+            allowGravity: false,
+            immovable: true
+        });
         this.movingPlatforms = (levelData.movingPlatforms || []).map(
-            mp => new MovingPlatform(this, movingPlatformsGroup, mp)
+            (platformData) => new MovingPlatform(this, movingPlatformsGroup, platformData)
         );
 
-        this.player = new Player(this, 50, 350, this.soundSystem);
+        // Spawn safely above the starting floor; Arcade Physics settles the
+        // player onto the platform without starting inside its collision body.
+        this.player = new Player(this, 50, 390, this.soundSystem);
 
-        const bugGroup = this.physics.add.group();
-        this.bugs = levelData.bugs.map(b => new Bug(this, bugGroup, b));
+        const bugGroup = this.physics.add.group({ allowGravity: false, immovable: true });
+        this.bugs = (levelData.bugs || []).map((bugData) => new Bug(this, bugGroup, bugData));
 
-        const coffeeGroup = this.physics.add.group();
-        levelData.coffees.forEach(c => new Coffee(this, coffeeGroup, c));
+        const coffeeGroup = this.physics.add.group({ allowGravity: false, immovable: true });
+        (levelData.coffees || []).forEach((coffeeData) => new Coffee(this, coffeeGroup, coffeeData));
 
-        const powerUpGroup = this.physics.add.group();
-        (levelData.powerUps || []).forEach(pu => new PowerUp(this, powerUpGroup, pu));
+        const powerUpGroup = this.physics.add.group({ allowGravity: false, immovable: true });
+        (levelData.powerUps || []).forEach((powerUpData) => new PowerUp(this, powerUpGroup, powerUpData));
 
         this.boss = levelData.boss ? new Boss(this, levelData.boss) : null;
         this.terminal = new Terminal(this, levelData.goal, Boolean(this.boss));
 
         this.hudText = this.add.text(12, 10, "", {
             fontFamily: "Courier New",
-            fontSize: "14px",
+            fontSize: "13px",
             color: "#cdd6f4",
             backgroundColor: "#181825",
-            padding: { x: 10, y: 5 }
+            padding: { x: 9, y: 5 }
         }).setDepth(50);
         this.updateHUD(levelData.name);
 
-        const pauseBtn = this.add.text(this.scale.width - 14, 10, "[ ⏸ PAUSE ]", {
+        const pauseButton = this.add.text(this.scale.width - 14, 10, "[ PAUSE ]", {
             fontFamily: "Courier New",
             fontSize: "13px",
             color: "#89b4fa",
@@ -91,10 +108,7 @@ export class GameScene extends Phaser.Scene {
             padding: { x: 8, y: 5 }
         }).setOrigin(1, 0).setDepth(50).setInteractive({ useHandCursor: true });
 
-        pauseBtn.on("pointerdown", () => {
-            this.scene.pause();
-            this.scene.launch("PauseScene");
-        });
+        pauseButton.on("pointerdown", () => this.openPauseMenu());
 
         this.collisionSystem.setup(
             this.player,
@@ -107,7 +121,9 @@ export class GameScene extends Phaser.Scene {
             this.boss,
             {
                 onHitBug: () => this.handlePlayerDamage(levelData.name),
+
                 onCollectCoffee: (coffeeSprite) => {
+                    if (!coffeeSprite.active) return;
                     this.particleSystem.burst(coffeeSprite.x, coffeeSprite.y, 0xf9e2af, 10);
                     this.particleSystem.floatingText(coffeeSprite.x, coffeeSprite.y, "+10", "#f9e2af");
                     coffeeSprite.destroy();
@@ -116,15 +132,17 @@ export class GameScene extends Phaser.Scene {
                     this.achievementSystem.unlock("first_coffee", this);
                     this.updateHUD(levelData.name);
                 },
-                onCollectPowerUp: (puSprite) => {
-                    const type = puSprite.getData("powerType");
-                    const label = puSprite.getData("powerLabel");
-                    const labelObj = puSprite.getData("labelObj");
 
-                    this.particleSystem.burst(puSprite.x, puSprite.y, 0x94e2d5, 16);
-                    this.particleSystem.floatingText(puSprite.x, puSprite.y, label, "#94e2d5");
-                    if (labelObj) labelObj.destroy();
-                    puSprite.destroy();
+                onCollectPowerUp: (powerUpSprite) => {
+                    if (!powerUpSprite.active) return;
+                    const type = powerUpSprite.getData("powerType");
+                    const label = powerUpSprite.getData("powerLabel");
+                    const labelObject = powerUpSprite.getData("labelObj");
+
+                    this.particleSystem.burst(powerUpSprite.x, powerUpSprite.y, 0x94e2d5, 16);
+                    this.particleSystem.floatingText(powerUpSprite.x, powerUpSprite.y, label, "#94e2d5");
+                    labelObject?.destroy();
+                    powerUpSprite.destroy();
 
                     this.soundSystem.playPowerUp();
                     this.achievementSystem.unlock("powerup_user", this);
@@ -132,55 +150,96 @@ export class GameScene extends Phaser.Scene {
                     if (type === "shield") this.player.activateShield();
                     else if (type === "speed") this.player.activateSpeedBoost();
                     else if (type === "life") this.scoreSystem.addLife();
-
                     this.updateHUD(levelData.name);
                 },
+
                 onCollideBoss: (boss) => {
                     if (boss.defeated) return;
-                    const isStomp = this.player.sprite.body.velocity.y > 0 &&
-                                    this.player.sprite.y < boss.sprite.y - 18;
+
+                    const playerBody = this.player.sprite.body;
+                    const isStomp = playerBody.velocity.y > 0 &&
+                        playerBody.bottom <= boss.sprite.body.top + 13;
 
                     if (isStomp) {
-                        this.player.sprite.body.setVelocityY(-340);
+                        playerBody.setVelocityY(-350);
+                        this.player.triggerBriefInvulnerability(420);
                         this.soundSystem.playBossStomp();
                         this.particleSystem.burst(boss.sprite.x, boss.sprite.y, 0xcba6f7, 18);
-                        const killed = boss.takeDamage();
-                        if (killed) {
+                        const defeated = boss.takeDamage();
+
+                        if (defeated) {
                             this.scoreSystem.addScore(100);
                             this.achievementSystem.unlock("boss_slayer", this);
                             this.terminal.unlock();
-                            this.particleSystem.floatingText(boss.sprite.x, boss.sprite.y, "BOSS BESIEGT! +100", "#a6e3a1");
+                            this.particleSystem.floatingText(
+                                boss.sprite.x,
+                                boss.sprite.y,
+                                "BOSS BESIEGT! +100",
+                                "#a6e3a1"
+                            );
                         }
                         this.updateHUD(levelData.name);
                     } else {
                         this.handlePlayerDamage(levelData.name);
                     }
                 },
+
                 onReachTerminal: () => {
                     if (this.terminal.locked) {
-                        this.particleSystem.floatingText(this.terminal.sprite.x, this.terminal.sprite.y - 40, "Besiege erst den Boss!", "#f38ba8");
+                        if (this.time.now - this.terminalHintAt > 1400) {
+                            this.terminalHintAt = this.time.now;
+                            this.particleSystem.floatingText(
+                                this.terminal.sprite.x,
+                                this.terminal.sprite.y - 40,
+                                "Besiege erst den Boss!",
+                                "#f38ba8"
+                            );
+                        }
                         return;
                     }
                     if (this.quizTriggered) return;
+
                     this.quizTriggered = true;
                     this.scene.pause();
-
-                    const pool = levelData.quizPool;
-                    const randomQuiz = pool[Math.floor(Math.random() * pool.length)];
-                    this.scene.launch("QuizScene", { quizData: randomQuiz });
+                    const quizPool = levelData.quizPool || [];
+                    if (quizPool.length === 0) {
+                        this.scene.start("GameOverScene", { won: false });
+                        return;
+                    }
+                    const quiz = quizPool[Math.floor(Math.random() * quizPool.length)];
+                    this.scene.launch("QuizScene", { quizData: quiz });
                 }
             }
         );
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.inputSystem.destroy();
+            this.movingPlatforms.forEach((platform) => platform.destroy());
+        });
     }
 
-    handlePlayerDamage(levelName) {
-        if (this.player.invulnerable) return;
+    openPauseMenu() {
+        this.scene.pause();
+        this.scene.launch("PauseScene");
+    }
+
+    handlePlayerDamage(levelName, forcedRespawn = false) {
+        if (!this.player?.sprite?.active || this.player.invulnerable) return;
 
         if (this.player.hasShield) {
             this.player.hasShield = false;
-            this.player.triggerBriefInvulnerability(1400);
             this.soundSystem.playHit();
-            this.particleSystem.floatingText(this.player.sprite.x, this.player.sprite.y, "SCHILD ABSORBIERT!", "#94e2d5");
+            this.particleSystem.floatingText(
+                this.player.sprite.x,
+                this.player.sprite.y,
+                "SCHILD ABSORBIERT!",
+                "#94e2d5"
+            );
+            if (forcedRespawn) {
+                this.player.respawn();
+            } else {
+                this.player.triggerBriefInvulnerability(1400);
+            }
             return;
         }
 
@@ -197,27 +256,26 @@ export class GameScene extends Phaser.Scene {
     }
 
     updateHUD(levelName) {
+        if (!this.hudText) return;
         this.hudText.setText(
-            `${levelName} | Kaffee: ${this.scoreSystem.score} | ECTS: ${this.scoreSystem.lives}`
+            `${levelName} | Kaffee: ${this.scoreSystem.score} | Leben: ${this.scoreSystem.lives}`
         );
     }
 
-    update(time, delta) {
+    update(_time, delta) {
         if (this.inputSystem.isPauseJustPressed()) {
-            this.scene.pause();
-            this.scene.launch("PauseScene");
+            this.openPauseMenu();
             return;
         }
 
-        this.player.update(this.inputSystem);
-        this.bugs.forEach(bug => bug.update());
-        this.movingPlatforms.forEach(mp => mp.update(delta));
+        // Move platforms first so Player.update can apply their frame delta.
+        this.movingPlatforms.forEach((platform) => platform.update(delta));
+        this.player.update(this.inputSystem, delta);
+        this.bugs.forEach((bug) => bug.update());
         if (this.boss) this.boss.update();
 
-        if (this.player.sprite.y > this.scale.height + 30) {
-            this.player.hasShield = false;
-            const levelData = LEVELS[this.scoreSystem.levelIndex];
-            this.handlePlayerDamage(levelData.name);
+        if (this.player.sprite.y > this.scale.height + 40) {
+            this.handlePlayerDamage(LEVELS[this.scoreSystem.levelIndex].name, true);
         }
     }
 }

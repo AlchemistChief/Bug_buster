@@ -17,41 +17,55 @@ export class InputSystem {
             right: false,
             jumpJustPressed: false
         };
+        this.touchButtons = [];
     }
 
     setupTouchControls() {
-        const { width, height } = this.scene.scale;
-        const isTouchDevice = this.scene.sys.game.device.input.touch || width < 900;
+        const isTouchDevice = Boolean(this.scene.sys.game.device.input.touch);
         if (!isTouchDevice) return;
 
-        const createBtn = (x, y, label, onDown, onUp) => {
-            const btn = this.scene.add.text(x, y, label, {
+        const { width, height } = this.scene.scale;
+        const createButton = (x, y, label, onDown, onUp) => {
+            const button = this.scene.add.text(x, y, label, {
                 fontFamily: "Courier New",
-                fontSize: "22px",
+                fontSize: "20px",
                 color: "#cdd6f4",
-                backgroundColor: "rgba(49, 50, 68, 0.75)",
-                padding: { x: 16, y: 12 }
+                backgroundColor: "#313244",
+                padding: { x: 15, y: 11 }
             })
-            .setOrigin(0.5)
-            .setScrollFactor(0)
-            .setDepth(100)
-            .setInteractive();
+                .setOrigin(0.5)
+                .setScrollFactor(0)
+                .setDepth(100)
+                .setInteractive();
 
-            btn.on("pointerdown", () => {
-                btn.setStyle({ backgroundColor: "rgba(137, 180, 250, 0.85)", color: "#11111b" });
+            const reset = () => {
+                button.setStyle({ backgroundColor: "#313244", color: "#cdd6f4" });
+                onUp?.();
+            };
+
+            button.on("pointerdown", () => {
+                button.setStyle({ backgroundColor: "#89b4fa", color: "#11111b" });
                 onDown();
             });
-            const reset = () => {
-                btn.setStyle({ backgroundColor: "rgba(49, 50, 68, 0.75)", color: "#cdd6f4" });
-                if (onUp) onUp();
-            };
-            btn.on("pointerup", reset);
-            btn.on("pointerout", reset);
+            button.on("pointerup", reset);
+            button.on("pointerupoutside", reset);
+            button.on("pointerout", reset);
+            this.touchButtons.push(button);
         };
 
-        createBtn(55, height - 42, "◀", () => { this.touchState.left = true; }, () => { this.touchState.left = false; });
-        createBtn(130, height - 42, "▶", () => { this.touchState.right = true; }, () => { this.touchState.right = false; });
-        createBtn(width - 65, height - 42, "▲ JUMP", () => { this.touchState.jumpJustPressed = true; }, null);
+        createButton(55, height - 42, "◀", () => {
+            this.touchState.left = true;
+        }, () => {
+            this.touchState.left = false;
+        });
+        createButton(130, height - 42, "▶", () => {
+            this.touchState.right = true;
+        }, () => {
+            this.touchState.right = false;
+        });
+        createButton(width - 72, height - 42, "JUMP", () => {
+            this.touchState.jumpJustPressed = true;
+        });
     }
 
     isLeftDown() {
@@ -85,5 +99,10 @@ export class InputSystem {
             Phaser.Input.Keyboard.JustDown(this.keys.enter) ||
             Phaser.Input.Keyboard.JustDown(this.keys.space)
         );
+    }
+
+    destroy() {
+        this.touchButtons.forEach((button) => button.destroy());
+        this.touchButtons = [];
     }
 }
