@@ -4,7 +4,7 @@ export const LEVELS = [
         platforms: [
             { x: 400, y: 435, w: 800, h: 30, label: "public static void main(String[] args) {" },
             { x: 220, y: 340, w: 200, h: 20, label: "int semester = 1;" },
-            { x: 580, y: 260, w: 220, h: 20, label: "System.out.println("Hello DHBW");" }
+            { x: 580, y: 260, w: 220, h: 20, label: 'System.out.println("Hello DHBW");' }
         ],
         movingPlatforms: [],
         bugs: [
@@ -20,7 +20,7 @@ export const LEVELS = [
         goal: { x: 730, y: 210 },
         quizPool: [
             {
-                code: "for (int i = 0; i < 5; i--) {\n  System.out.println("DHBW");\n}",
+                code: 'for (int i = 0; i < 5; i--) {\n  System.out.println("DHBW");\n}',
                 question: "Warum führt diese Schleife zum Absturz?",
                 options: [
                     { text: "Endlosschleife: i-- zählt ins Negative statt hoch (i++)", correct: true },
@@ -29,9 +29,7 @@ export const LEVELS = [
                 ]
             },
             {
-                code: "int x = 5;
-int y = 2;
-double z = x / y;",
+                code: "int x = 5;\nint y = 2;\ndouble z = x / y;",
                 question: "Welchen Wert hat z in Java bei Integer-Division?",
                 options: [
                     { text: "2.0 (Nachkommastellen werden bei int abgeschnitten)", correct: true },
@@ -64,8 +62,7 @@ double z = x / y;",
         goal: { x: 700, y: 230 },
         quizPool: [
             {
-                code: "String text = null;
-System.out.println(text.length());",
+                code: "String text = null;\nSystem.out.println(text.length());",
                 question: "Was passiert bei der Ausführung dieses Codes?",
                 options: [
                     { text: "NullPointerException, da text den Wert null hat", correct: true },
@@ -74,8 +71,7 @@ System.out.println(text.length());",
                 ]
             },
             {
-                code: "public class Auto { }
-Auto a = new Auto();",
+                code: "public class Auto { }\nAuto a = new Auto();",
                 question: "Was stellt 'a' in diesem Kontext dar?",
                 options: [
                     { text: "Eine Instanz (Objekt) der Klasse Auto", correct: true },
@@ -119,9 +115,7 @@ Auto a = new Auto();",
                 ]
             },
             {
-                code: "Stack<Integer> s = new Stack<>();
-s.push(1); s.push(2);
-s.pop();",
+                code: "Stack<Integer> s = new Stack<>();\ns.push(1); s.push(2);\ns.pop();",
                 question: "Welches Prinzip nutzt ein Stack?",
                 options: [
                     { text: "LIFO (Last In, First Out)", correct: true },
@@ -283,8 +277,7 @@ s.pop();",
         goal: { x: 720, y: 395 },
         quizPool: [
             {
-                code: "git commit -m "fix"
-# vergessen: git add .",
+                code: "git commit -m \"fix\"\n# vergessen: git add .",
                 question: "Warum wurden die Änderungen nicht ins Repository übernommen?",
                 options: [
                     { text: "Die Dateien wurden nicht mit git add zum Staging hinzugefügt", correct: true },
