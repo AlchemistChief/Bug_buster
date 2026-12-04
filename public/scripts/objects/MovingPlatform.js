@@ -44,7 +44,7 @@ export class MovingPlatform {
         // The body follows the manually moved GameObject before the next
         // Arcade step; the platform itself remains immovable to collisions.
         this.sprite.body.updateFromGameObject();
-        this.label.setPosition(this.sprite.x, this.sprite.y - this.data.h / 2 - 9);
+        this.label.setPosition(this.sprite.x, this.sprite.y);
     }
 
     destroy() {

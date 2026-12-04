@@ -54,8 +54,8 @@ export class GameScene extends Phaser.Scene {
             platform.refreshBody();
 
             this.add.text(
-                platformData.x - platformData.w / 2 + 8,
-                platformData.y - platformData.h / 2 - 13,
+                platformData.x,
+                platformData.y,
                 platformData.label || "",
                 {
                     fontFamily: "Courier New",
@@ -64,7 +64,7 @@ export class GameScene extends Phaser.Scene {
                     backgroundColor: "#181825",
                     padding: { x: 2, y: 1 }
                 }
-            ).setDepth(2);
+            ).setOrigin(0.5).setDepth(2);
         });
 
         const movingPlatformsGroup = this.physics.add.group({
